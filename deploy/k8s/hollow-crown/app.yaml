@@ -1,0 +1,53 @@
+# Ashes of the Hollow Crown game server. Source: github.com/peterwesson/hollow-crown
+# Single replica: SQLite on a Longhorn volume, so Recreate (never two pods on the database).
+apiVersion: v1
+kind: Namespace
+metadata: {name: hollow-crown}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: hollow-data, namespace: hollow-crown}
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: longhorn
+  resources: {requests: {storage: 2Gi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: hollow-server, namespace: hollow-crown, labels: {app: hollow-server}}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: hollow-server}}
+  template:
+    metadata: {labels: {app: hollow-server}}
+    spec:
+      enableServiceLinks: false
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: hollow-server
+          image: ghcr.io/peterwesson/hollow-crown-server:main
+          ports: [{name: game, containerPort: 7777}]
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 512Mi}
+          readinessProbe: {tcpSocket: {port: game}, periodSeconds: 10}
+          livenessProbe: {tcpSocket: {port: game}, initialDelaySeconds: 20, periodSeconds: 30, failureThreshold: 4}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: hollow-data}
+        - name: tmp
+          emptyDir: {sizeLimit: 64Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: hollow-server, namespace: hollow-crown}
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  selector: {app: hollow-server}
+  ports: [{name: game, port: 7777, targetPort: game, protocol: TCP}]
