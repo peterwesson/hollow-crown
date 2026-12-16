@@ -27,11 +27,17 @@ public partial class Main : Node
         for (int i = 0; i < args.Length - 1; i++) if (args[i] == "--server") Server = args[i + 1];
         for (int i = 0; i < args.Length - 2; i++) if (args[i] == "--autologin") { AutoUser = args[i + 1]; AutoPass = args[i + 2]; }
         for (int i = 0; i < args.Length; i++) { if (args[i] == "--nocreate") NoCreate = true; if (i + 1 < args.Length) { if (args[i] == "--camyaw") CamYaw = float.Parse(args[i + 1]); if (args[i] == "--campitch") CamPitch = float.Parse(args[i + 1]); if (args[i] == "--camdist") CamDist = float.Parse(args[i + 1]); } }
+        for (int i = 0; i < args.Length - 1; i++) if (args[i] == "--dump")
+        {
+            var inst = ModelLibrary.Instance(args[i + 1]); AddChild(inst!); void D(Node n, int d) { GD.Print(new string(' ', d * 2) + n.Name + " [" + n.GetClass() + "]" + (n is Skeleton3D sk ? " bones=" + sk.GetBoneCount() : "")); foreach (var c in n.GetChildren()) D(c, d + 1); }
+            D(inst!, 0); GetTree().Quit(); return;
+        }
         for (int i = 0; i < args.Length - 1; i++) if (args[i] == "--view")
         {
             var vw = new ModelViewer { Names = args[i + 1].Split(',') };
             for (int j = 0; j < args.Length - 1; j++)
             {
+                if (args[j] == "--anim") vw.Anim = args[j + 1]; if (args[j] == "--vspeed") vw.Speed = float.Parse(args[j + 1]);
                 if (args[j] == "--vspacing") vw.Spacing = float.Parse(args[j + 1]);
                 if (args[j] == "--vcam") { var p = args[j + 1].Split(','); vw.CamPos = new Vector3(float.Parse(p[0]), float.Parse(p[1]), float.Parse(p[2])); }
                 if (args[j] == "--vlook") { var p = args[j + 1].Split(','); vw.Look_ = new Vector3(float.Parse(p[0]), float.Parse(p[1]), float.Parse(p[2])); }

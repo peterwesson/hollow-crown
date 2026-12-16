@@ -25,7 +25,7 @@ public static class ModelLibrary
             else
             {
                 mi.CastShadow = GeometryInstance3D.ShadowCastingSetting.On;
-                if (mi.Mesh != null) for (int s = 0; s < mi.Mesh.GetSurfaceCount(); s++) if (mi.Mesh.SurfaceGetMaterial(s) is BaseMaterial3D bm) { bm.VertexColorUseAsAlbedo = true; bm.AlbedoColor = new Color(1.55f, 1.55f, 1.55f); bm.TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic; bm.SpecularMode = BaseMaterial3D.SpecularModeEnum.SchlickGgx; }
+                if (mi.Mesh != null) for (int s = 0; s < mi.Mesh.GetSurfaceCount(); s++) if (mi.Mesh.SurfaceGetMaterial(s) is BaseMaterial3D bm) { bm.VertexColorUseAsAlbedo = true; bm.AlbedoColor = new Color(2.0f, 2.0f, 2.0f); bm.TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic; bm.SpecularMode = BaseMaterial3D.SpecularModeEnum.SchlickGgx; }
             }
         }
         foreach (var c in n.GetChildren()) Fix(c);

@@ -243,6 +243,7 @@ public partial class GameWorld : Node3D
             case SelfState ss: Self = ss; HasSelf = true; break;
             case CombatEvent ce:
                 if (Views.TryGetValue(ce.Target, out var tv) && ce.Kind == CombatKind.Damage) tv.Flash();
+                if (Views.TryGetValue(ce.Source, out var sv) && (ce.Kind == CombatKind.Damage || ce.Kind == CombatKind.Miss || ce.Kind == CombatKind.Stun || (ce.Ability != "" && ce.Kind != CombatKind.Heal && ce.Kind != CombatKind.Absorb) || (ce.Source == ce.Target && ce.Ability != "" && Godot.Time.GetTicksMsec() - sv.LastCast > 3000)) && Godot.Time.GetTicksMsec() - sv.LastStrike > 350) { sv.LastStrike = Godot.Time.GetTicksMsec(); if (ce.Kind != CombatKind.Heal) sv.LastCast = Godot.Time.GetTicksMsec(); sv.Strike(ce.Ability); }
                 break;
         }
     }

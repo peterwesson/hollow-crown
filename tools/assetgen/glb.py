@@ -93,6 +93,13 @@ class Mesh:
     def displace(self, fn):
         for v in self.v: v[0] = fn(v[0])
 
+    def translate(self, d):
+        for v in self.v: v[0] = (v[0][0] + d[0], v[0][1] + d[1], v[0][2] + d[2])
+
+    def set_weights(self, fn):
+        """fn(pos) -> [(bone_name, weight), ...]; stored parallel to the vertex list."""
+        self.w = [fn(v[0]) for v in self.v]
+
     # -------- finalisation --------
     def finalize(self):
         nrm = [[0.0, 0.0, 0.0] for _ in self.v]; key = {}
@@ -246,6 +253,7 @@ def _add(a, b): return (a[0] + b[0], a[1] + b[1], a[2] + b[2])
 class Node:
     def __init__(self, name, mesh=None, t=(0, 0, 0), s=(1, 1, 1), rot=None):
         self.name, self.mesh, self.t, self.s, self.children = name, mesh, t, s, []
+        self.joint = False; self.skinned = False
     def add(self, n): self.children.append(n); return n
 
 def write_glb(root, path, tex_prefix='../textures/'):
@@ -274,6 +282,15 @@ def write_glb(root, path, tex_prefix='../textures/'):
         a = {'bufferView': view, 'componentType': ctype, 'count': count, 'type': typ}
         if mn: a['min'], a['max'] = mn, mx
         accessors.append(a); return len(accessors) - 1
+    joints = []   # joint nodes in DFS order
+    jworld = {}
+    def collect(n, off):
+        w = (off[0] + n.t[0], off[1] + n.t[1], off[2] + n.t[2])
+        if n.joint: joints.append(n); jworld[id(n)] = w
+        for c in n.children: collect(c, w)
+    collect(root, (0, 0, 0))
+    jindex = {j.name: i for i, j in enumerate(joints)}
+    node_idx = {}; skinned_nodes = []
     def emit(n):
         d = {'name': n.name}
         if n.t != (0, 0, 0): d['translation'] = list(n.t)
@@ -283,11 +300,14 @@ def write_glb(root, path, tex_prefix='../textures/'):
             by_mat = {}
             for a, b, c, pid in m.f: by_mat.setdefault(m.v[a][3], []).append((a, b, c))
             for mname, fcs in by_mat.items():
-                remap, P, N, UV, C, I = {}, [], [], [], [], []
+                remap, P, N, UV, C, I, JW, WW = {}, [], [], [], [], [], [], []
                 for tri in fcs:
                     for i in tri:
                         if i not in remap:
                             remap[i] = len(P) // 3; p = m.v[i][0]; P += p; N += nrm[i]; UV += m.v[i][1]
+                            if n.skinned:
+                                ws = sorted(m.w[i], key=lambda x: -x[1])[:4]; tot = sum(x[1] for x in ws) or 1.0
+                                ws = [(jindex[b], w / tot) for b, w in ws] + [(0, 0.0)] * (4 - len(ws)); JW += [j for j, _ in ws]; WW += [w for _, w in ws]
                             if mname == 'glow': C += (*cols[i], 1.0)
                             else: C += (*(ch ** 2.2 for ch in cols[i]), 1.0)
                         I.append(remap[i])
@@ -297,16 +317,30 @@ def write_glb(root, path, tex_prefix='../textures/'):
                 ta = acc(push(struct.pack(f'<{len(UV)}f', *UV), 34962), 5126, cnt, 'VEC2')
                 ca = acc(push(struct.pack(f'<{len(C)}f', *C), 34962), 5126, cnt, 'VEC4')
                 ia = acc(push(struct.pack(f'<{len(I)}I', *I), 34963), 5125, len(I), 'SCALAR')
-                prims.append({'attributes': {'POSITION': pa, 'NORMAL': na, 'TEXCOORD_0': ta, 'COLOR_0': ca}, 'indices': ia, 'material': material(mname)})
+                attrs = {'POSITION': pa, 'NORMAL': na, 'TEXCOORD_0': ta, 'COLOR_0': ca}
+                if n.skinned:
+                    attrs['JOINTS_0'] = acc(push(struct.pack(f'<{len(JW)}B', *JW), 34962), 5121, cnt, 'VEC4')
+                    attrs['WEIGHTS_0'] = acc(push(struct.pack(f'<{len(WW)}f', *WW), 34962), 5126, cnt, 'VEC4')
+                prims.append({'attributes': attrs, 'indices': ia, 'material': material(mname)})
             meshes.append({'primitives': prims}); d['mesh'] = len(meshes) - 1
-        idx = len(nodes); nodes.append(d)
+        idx = len(nodes); nodes.append(d); node_idx[id(n)] = idx
+        if n.skinned: skinned_nodes.append(idx)
         kids = [emit(c) for c in n.children]
         if kids: d['children'] = kids
         return idx
     r = emit(root)
+    skins = []
+    if joints:
+        ibm = bytearray()
+        for j in joints:
+            w = jworld[id(j)]; ibm += struct.pack('<16f', 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -w[0], -w[1], -w[2], 1)
+        ia_ = acc(push(bytes(ibm)), 5126, len(joints), 'MAT4')
+        skins.append({'joints': [node_idx[id(j)] for j in joints], 'inverseBindMatrices': ia_, 'skeleton': node_idx[id(joints[0])]})
+        for k in skinned_nodes: nodes[k]['skin'] = 0
     doc = {'asset': {'version': '2.0', 'generator': 'hollow-assetgen-v2'}, 'scene': 0, 'scenes': [{'nodes': [r]}], 'nodes': nodes, 'meshes': meshes,
            'materials': materials, 'textures': textures, 'images': images, 'samplers': [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 10497, 'wrapT': 10497}],
            'accessors': accessors, 'bufferViews': views, 'buffers': [{'byteLength': len(bin_chunks)}]}
+    if skins: doc['skins'] = skins
     js = json.dumps(doc, separators=(',', ':')).encode()
     while len(js) % 4: js += b' '
     while len(bin_chunks) % 4: bin_chunks.append(0)

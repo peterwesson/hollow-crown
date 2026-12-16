@@ -173,7 +173,7 @@ def player(cls, race):
         sw = part('Weapon', lambda m: sword(m), (0.0, -0.64, 0.05), seed=7); sw.t = (0, -0.64, 0.05); sw.s = (1, 1, 1); arR.add(Node('WeaponRoot', None, (0, 0, 0))); arR.children[-1].add(sw); sw.t = (0, -0.64, 0.04)
         sw.mesh.displace(lambda p: p)  # keep
         # tilt the blade forward: rotate by pre-transforming vertices
-        sw.mesh.v = [[(p[0], p[1] * 0.9848 - p[2] * 0.1736, p[1] * 0.1736 + p[2] * 0.9848)] + v[1:] for v in sw.mesh.v for p in [v[0]]]
+        sw.mesh.v = [[(p[0], p[1] * 0.2588 - p[2] * 0.9659, p[1] * 0.9659 + p[2] * 0.2588)] + v[1:] for v in sw.mesh.v for p in [v[0]]]
         sh = part('Shield', lambda m: shield(m, 0.3, H('7a2c2c')), (-0.07, -0.34, 0.1), seed=8); arL.add(sh)
         cm = Mesh(9, jitter=0.1); cloak(cm, H('6a2a2e'), 0.5 * bulk, 0.95, 1.5, -0.14 * bulk, 'cloth', 0.08); r.add(Node('Cape', cm))
         return r
@@ -206,7 +206,7 @@ def npc_warden():  # veteran captain
     cm = Mesh(9, jitter=0.1); cloak(cm, H('7a2a2a'), 0.56, 1.1, 1.52, -0.16, 'cloth', 0.12); r.add(Node('Cape', cm))
     plate = Mesh(3); squad(plate, (0, 1.37, 0.02), (0.222, 0.2, 0.15), H('828b98'), 'metal', e=(0.8, 0.85), seg=(18, 10), taper=(0.9, 1.0)); body.mesh.extend(plate)
     hm = Mesh(4); helm_open(hm, H('8a929e')); head.mesh.extend(hm)
-    sw = part('Weapon', lambda m: sword(m, 0.85, wear=1), (0, -0.64, 0.04)); sw.mesh.v = [[(p[0], p[1] * 0.9848 - p[2] * 0.1736, p[1] * 0.1736 + p[2] * 0.9848)] + v[1:] for v in sw.mesh.v for p in [v[0]]]; arR.add(sw)
+    sw = part('Weapon', lambda m: sword(m, 0.85, wear=1), (0, -0.64, 0.04)); sw.mesh.v = [[(p[0], p[1] * 0.2588 - p[2] * 0.9659, p[1] * 0.9659 + p[2] * 0.2588)] + v[1:] for v in sw.mesh.v for p in [v[0]]]; arR.add(sw)
     return r
 def npc_priest():
     r = humanoid('npc_priest', SKINS['dusk'], 'skin', H('8a8a94'), 'cloth1', H('6e6e78'), 'cloth1', H('55555e'), hair=None, hood=H('84848f'), robe=H('77777f'), seed=12, face={'skin': H('c8b5a5')})
@@ -302,7 +302,7 @@ def barrow_guard(name='guard', sc=1.05, big=False):
     head.mesh.extend(hm)
     head.add(glow_node('GlowVisor', (0, 0.1, 0.125), 0.02, H('ff6a1a'))); head.children[-1].mesh.v = [[(p[0] * 3.5, p[1] * 0.6, p[2] * 0.5)] + v[1:] for v in head.children[-1].mesh.v for p in [v[0]]]
     swl = 1.55 if big else 1.05
-    sw = part('Weapon', lambda m: sword(m, swl, H('8f959d') if not big else H('3a3a44'), wear=1, wide=0.11 if big else 0.07), (0, -0.66, 0.05)); sw.mesh.v = [[(p[0], p[1] * 0.9848 - p[2] * 0.1736, p[1] * 0.1736 + p[2] * 0.9848)] + v[1:] for v in sw.mesh.v for p in [v[0]]]; arR.add(sw)
+    sw = part('Weapon', lambda m: sword(m, swl, H('8f959d') if not big else H('3a3a44'), wear=1, wide=0.11 if big else 0.07), (0, -0.66, 0.05)); sw.mesh.v = [[(p[0], p[1] * 0.2588 - p[2] * 0.9659, p[1] * 0.9659 + p[2] * 0.2588)] + v[1:] for v in sw.mesh.v for p in [v[0]]]; arR.add(sw)
     if not big: arL.add(part('Shield', lambda m: shield(m, 0.32, H('4a3030'), IRON), (-0.07, -0.34, 0.1)))
     cm = Mesh(9, jitter=0.12); cloak(cm, H('2e2434') if big else H('3a2e32'), 0.6 if big else 0.52, 1.2 if big else 0.95, 1.52, -0.17, 'cloth', 0.25); r.add(Node('Cape', cm))
     if big:
@@ -351,8 +351,10 @@ def wolf():
         root.add(part(n, leg, (x, 0.56, z), seed=6))
     return root
 
+from rig import humanoid_rig, wolf_rig
+def _rigged(fn, hunch=0.0, armlen=1.0, bulk=1.0): return lambda: humanoid_rig(fn(), hunch, armlen, bulk)
 CHARS = {}
 for cls in ('warden', 'cinderweaver'):
-    for race in ('dusk', 'karrow'): CHARS[f'player_{cls}_{race}'] = (lambda c=cls, r=race: player(c, r))
-CHARS.update({'npc_warden': npc_warden, 'npc_priest': npc_priest, 'npc_smith': npc_smith, 'npc_innkeeper': npc_innkeeper, 'npc_recruit': npc_recruit, 'npc_hushed': npc_hushed,
-              'wolf': wolf, 'hollowed': hollowed_farmer, 'wretch': bog_wretch, 'guard': lambda: barrow_guard('guard'), 'orsolt': lambda: barrow_guard('orsolt', 1.5, True)})
+    for race in ('dusk', 'karrow'): CHARS[f'player_{cls}_{race}'] = (lambda c=cls, r=race: humanoid_rig(player(c, r), 0.0, 1.0, 1.22 if r == 'karrow' else 1.0))
+CHARS.update({'npc_warden': _rigged(npc_warden), 'npc_priest': _rigged(npc_priest), 'npc_smith': _rigged(npc_smith, 0, 1.0, 1.4), 'npc_innkeeper': _rigged(npc_innkeeper, 0, 1.0, 1.1), 'npc_recruit': _rigged(npc_recruit), 'npc_hushed': _rigged(npc_hushed),
+              'wolf': lambda: wolf_rig(wolf()), 'hollowed': _rigged(hollowed_farmer, 0.12, 1.22), 'wretch': _rigged(bog_wretch, 0.24, 1.22), 'guard': _rigged(lambda: barrow_guard('guard'), 0.04, 1.1), 'orsolt': _rigged(lambda: barrow_guard('orsolt', 1.5, True), 0.04, 1.1, 1.15)})

@@ -129,8 +129,8 @@ void fragment(){
 shader_type spatial;
 render_mode specular_schlick_ggx, depth_draw_opaque;
 uniform sampler2D wnorm : hint_normal, repeat_enable, filter_linear_mipmap;
-uniform vec3 deep : source_color = vec3(0.05, 0.08, 0.09);
-uniform vec3 sky_c : source_color = vec3(0.55, 0.30, 0.25);
+uniform vec3 deep : source_color = vec3(0.03, 0.05, 0.055);
+uniform vec3 sky_c : source_color = vec3(0.22, 0.2, 0.26);
 varying vec3 wpos;
 void vertex(){ wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment(){
