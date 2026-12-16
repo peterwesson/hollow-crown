@@ -39,23 +39,12 @@ public partial class GameWorld : Node3D
         Cam = new Camera3D { Far = 420, Near = 0.15f, Fov = 62, Current = true }; AddChild(Cam);
         _ring = new MeshInstance3D { Mesh = new TorusMesh { InnerRadius = 0.85f, OuterRadius = 1.0f, Rings = 24, RingSegments = 6 }, Visible = false, MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(1, 0.8f, 0.3f), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
         _ring.Scale = new Vector3(1, 0.15f, 1); AddChild(_ring);
-        BuildParticles();
+        BuildParticles(); _mist = Look.MakeMist(); AddChild(_mist);
     }
 
     // ---------- environment ----------
-    void BuildEnvironment()
-    {
-        var sky = new ProceduralSkyMaterial { SkyTopColor = new Color("1d1828"), SkyHorizonColor = new Color("a9573a"), GroundHorizonColor = new Color("5a3a38"), GroundBottomColor = new Color("1a1418"), SkyCurve = 0.18f, SunAngleMax = 20, SkyEnergyMultiplier = 0.9f };
-        var env = new Godot.Environment
-        {
-            BackgroundMode = Godot.Environment.BGMode.Sky, Sky = new Sky { SkyMaterial = sky },
-            AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color("8a8098"), AmbientLightEnergy = 1.15f,
-            TonemapMode = Godot.Environment.ToneMapper.Filmic, TonemapExposure = 1.05f,
-            FogEnabled = true, FogLightColor = new Color("5e4a58"), FogDensity = 0.0055f, FogSkyAffect = 0.35f,
-        };
-        AddChild(new WorldEnvironment { Environment = env });
-        AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-24, -118, 0), LightColor = new Color("ffc596"), LightEnergy = 1.05f, ShadowEnabled = true, DirectionalShadowMaxDistance = 90, ShadowBlur = 1.2f });
-    }
+    DirectionalLight3D _sun = null!; CpuParticles3D _mist = null!;
+    void BuildEnvironment() { _sun = Look.BuildEnvironment(this); Look.AddVignette(this); }
 
     void BuildParticles()
     {
@@ -83,29 +72,31 @@ public partial class GameWorld : Node3D
     }
     static float Sm(float a, float b, float x) { float t = Mathf.Clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
 
-    Color GroundColor(float x, float z, float h)
+    /// <summary>Splat weights for the terrain shader: (ground, dirt, rock, mud) plus (moss, scorch).</summary>
+    (Color w, Vector2 extra) GroundWeights(float x, float z, float h)
     {
-        float n = MathF.Sin(x * 0.31f) * MathF.Cos(z * 0.27f) * 0.5f + 0.5f, n2 = MathF.Sin(x * 0.083f + z * 0.11f) * 0.5f + 0.5f, n3 = MathF.Sin(x * 1.3f + z * 0.9f) * 0.5f + 0.5f;
-        var ash = new Color(0.30f, 0.29f, 0.30f); var burnt = new Color(0.22f, 0.18f, 0.15f); var marsh = new Color(0.25f, 0.31f, 0.19f); var mud = new Color(0.16f, 0.14f, 0.12f); var dirt = new Color(0.38f, 0.30f, 0.23f); var rock = new Color(0.36f, 0.35f, 0.36f);
-        var c = ash.Lerp(burnt, n2 * 0.9f).Lerp(marsh, Sm(0.1f, -0.5f, h) * (0.4f + 0.6f * n));
-        c = c.Lerp(mud, Sm(-0.35f, -0.9f, h));
-        c = c.Lerp(rock, Sm(2.5f, 5.0f, h) * 0.9f);
-        float road = 1f - Sm(1.6f, 3.2f, RoadDist(x, z)); c = c.Lerp(dirt, road * 0.85f);
-        float vil = 1f - Sm(20f, 30f, MathF.Sqrt(x * x + z * z)); c = c.Lerp(dirt.Lerp(rock, 0.35f), vil * 0.8f);
-        c = c.Darkened((n3 - 0.5f) * 0.12f);
-        return new Color(c.R, c.G, c.B).SrgbToLinear();
+        float n = MathF.Sin(x * 0.31f) * MathF.Cos(z * 0.27f) * 0.5f + 0.5f, n2 = MathF.Sin(x * 0.083f + z * 0.11f) * 0.5f + 0.5f, n4 = MathF.Sin(x * 0.047f - z * 0.061f + 2f) * MathF.Cos(z * 0.052f) * 0.5f + 0.5f;
+        float moss = Sm(0.1f, -0.5f, h) * (0.35f + 0.65f * n) * 0.9f;
+        float mud = Sm(-0.35f, -0.9f, h);
+        float rock = Sm(2.5f, 5.0f, h) * 0.9f;
+        float road = 1f - Sm(1.6f, 3.2f, RoadDist(x, z));
+        float vil = 1f - Sm(20f, 30f, MathF.Sqrt(x * x + z * z));
+        float dirt = MathF.Min(1f, road * 0.95f + vil * 0.75f);
+        float ground = MathF.Max(0.05f, 1f - dirt) * (1f - mud) * (1f - rock);
+        float burn = Sm(0.55f, 0.85f, n4) * 0.8f * (1f - dirt);
+        return (new Color(ground, dirt, rock, mud), new Vector2(moss * (1f - dirt), burn));
     }
 
     void BuildTerrain()
     {
         const float half = 176f, step = 2f; int n = (int)(half * 2 / step) + 1;
-        var verts = new Vector3[n * n]; var norms = new Vector3[n * n]; var cols = new Color[n * n]; var idx = new List<int>(n * n * 6);
+        var verts = new Vector3[n * n]; var norms = new Vector3[n * n]; var cols = new Color[n * n]; var uvs = new Vector2[n * n]; var idx = new List<int>(n * n * 6);
         for (int j = 0; j < n; j++) for (int i = 0; i < n; i++)
             {
                 float x = -half + i * step, z = -half + j * step, h = GroundY(x, z);
                 verts[j * n + i] = new Vector3(x, h, z);
                 float e = 0.5f; var nn = new Vector3(GroundY(x - e, z) - GroundY(x + e, z), 2 * e, GroundY(x, z - e) - GroundY(x, z + e)).Normalized();
-                norms[j * n + i] = nn; cols[j * n + i] = GroundColor(x, z, h);
+                norms[j * n + i] = nn; var (w, ex) = GroundWeights(x, z, h); cols[j * n + i] = w; uvs[j * n + i] = ex;
             }
         for (int j = 0; j < n - 1; j++) for (int i = 0; i < n - 1; i++)
             {
@@ -113,37 +104,37 @@ public partial class GameWorld : Node3D
                 idx.Add(a); idx.Add(b); idx.Add(c); idx.Add(b); idx.Add(d); idx.Add(c);
             }
         var arr = new Godot.Collections.Array(); arr.Resize((int)Mesh.ArrayType.Max);
-        arr[(int)Mesh.ArrayType.Vertex] = verts; arr[(int)Mesh.ArrayType.Normal] = norms; arr[(int)Mesh.ArrayType.Color] = cols; arr[(int)Mesh.ArrayType.Index] = idx.ToArray();
+        arr[(int)Mesh.ArrayType.Vertex] = verts; arr[(int)Mesh.ArrayType.Normal] = norms; arr[(int)Mesh.ArrayType.Color] = cols; arr[(int)Mesh.ArrayType.TexUV] = uvs; arr[(int)Mesh.ArrayType.Index] = idx.ToArray();
         var mesh = new ArrayMesh(); mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
-        AddChild(new MeshInstance3D { Mesh = mesh, MaterialOverride = Main.VColMat, Name = "Terrain" });
+        AddChild(new MeshInstance3D { Mesh = mesh, MaterialOverride = Look.TerrainMaterial(), Name = "Terrain" });
     }
 
     void BuildWater()
     {
-        var m = new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(360, 360) }, Position = new Vector3(0, -0.6f, 0), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.10f, 0.13f, 0.14f, 0.82f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, Roughness = 0.12f, Metallic = 0.3f, SpecularMode = BaseMaterial3D.SpecularModeEnum.SchlickGgx } };
-        AddChild(m);
+        AddChild(new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(360, 360), SubdivideWidth = 8, SubdivideDepth = 8 }, Position = new Vector3(0, -0.6f, 0), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, MaterialOverride = Look.WaterMaterial() });
     }
 
     // ---------- props ----------
     readonly List<Vector2> _occupied = new();
     void AddLights(Node3D inst)
     {
-        foreach (var n in inst.FindChildren("Glow*", "Node3D", true, false))
+        foreach (var n in inst.FindChildren("*", "Node3D", true, false))
         {
             var nm = n.Name.ToString(); if (n is not Node3D n3) continue;
-            if (nm.StartsWith("GlowFire")) AddLight(n3, new Color("ff8a3a"), 3.0f, 22);
-            else if (nm.StartsWith("GlowForge")) AddLight(n3, new Color("ff6a1a"), 1.6f, 10);
-            else if (nm.StartsWith("GlowBrazier")) AddLight(n3, new Color("ff8a3a"), 1.6f, 10);
+            if (nm.StartsWith("Smoke")) { Look.AddSmoke(n3); continue; }
+            if (!nm.StartsWith("Glow")) continue;
+            if (nm.StartsWith("GlowFire")) { AddLight(n3, new Color("ff8a3a"), 3.4f, 24, null, true); Look.AddFlame(n3, 1.5f); if (n3 is MeshInstance3D mf) mf.Mesh = null; }
+            else if (nm.StartsWith("GlowForge")) { AddLight(n3, new Color("ff6a1a"), 1.8f, 10); Look.AddFlame(n3, 0.5f); }
+            else if (nm.StartsWith("GlowBrazier")) { AddLight(n3, new Color("ff8a3a"), 1.8f, 11); Look.AddFlame(n3, 0.8f); if (n3 is MeshInstance3D mb) mb.Mesh = null; }
             else if (nm.StartsWith("GlowWindow")) AddLight(n3, new Color("ffb04a"), 1.2f, 9, new Vector3(0, 0, 1.5f));
-            else if (nm.StartsWith("GlowLamp")) AddLight(n3, new Color("ffb04a"), 1.4f, 10);
+            else if (nm.StartsWith("GlowLamp")) AddLight(n3, new Color("ffb04a"), 1.5f, 10);
             else if (nm.StartsWith("GlowCandle")) AddLight(n3, new Color("ffcc66"), 0.9f, 7);
             else if (nm.StartsWith("GlowCenser") || nm.StartsWith("GlowOrb") || nm.StartsWith("GlowHeart")) AddLight(n3, nm.StartsWith("GlowHeart") ? new Color("9aa8ff") : new Color("ff9a3c"), 0.7f, 5);
         }
     }
-    void AddLight(Node3D parent, Color col, float energy, float range, Vector3? off = null)
+    void AddLight(Node3D parent, Color col, float energy, float range, Vector3? off = null, bool shadow = false)
     {
-        var l = new OmniLight3D { LightColor = col, LightEnergy = energy, OmniRange = range, OmniAttenuation = 1.3f, ShadowEnabled = false, Position = off ?? Vector3.Zero };
+        var l = new OmniLight3D { LightColor = col, LightEnergy = energy, OmniRange = range, OmniAttenuation = 1.3f, ShadowEnabled = shadow, Position = off ?? Vector3.Zero };
         parent.AddChild(l); _flicker.Add((l, energy, GD.Randf() * 6.28f));
     }
 
@@ -185,7 +176,7 @@ public partial class GameWorld : Node3D
             var scene = ModelLibrary.Instance(model); if (scene == null || xf.Count == 0) return; var mesh = ModelLibrary.FirstMesh(scene); scene.QueueFree(); if (mesh == null) return;
             var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh, InstanceCount = xf.Count };
             for (int i = 0; i < xf.Count; i++) mm.SetInstanceTransform(i, xf[i]);
-            AddChild(new MultiMeshInstance3D { Multimesh = mm, MaterialOverride = Main.VColMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.On });
+            AddChild(new MultiMeshInstance3D { Multimesh = mm, CastShadow = GeometryInstance3D.ShadowCastingSetting.On });
         }
         Transform3D T(float x, float z, float s, float yOff = 0, float tilt = 0) { var b = Basis.FromEuler(new Vector3(tilt * (rng.Randf() - 0.5f), rng.Randf() * MathF.Tau, tilt * (rng.Randf() - 0.5f))).Scaled(new Vector3(s, s * (0.85f + rng.Randf() * 0.4f), s)); return new Transform3D(b, new Vector3(x, GroundY(x, z) + yOff, z)); }
 
@@ -211,6 +202,26 @@ public partial class GameWorld : Node3D
         var bones = new List<Transform3D>();
         foreach (var sp in C.Zone.Spawns) for (int i = 0; i < 4; i++) { float a = rng.Randf() * MathF.Tau, r = rng.Randf() * (sp.Radius + 3); bones.Add(T(sp.Center[0] + MathF.Cos(a) * r, sp.Center[1] + MathF.Sin(a) * r, 1f, 0.02f)); }
         Multi("bones", bones);
+        // dead grass and bramble cards
+        {
+            var quad = new ArrayMesh(); var va = new List<Vector3>(); var ua = new List<Vector2>(); var ia = new List<int>(); float w = 0.55f, hh = 0.85f;
+            for (int q = 0; q < 3; q++) { float a = q * MathF.PI / 3; var dx = new Vector3(MathF.Cos(a), 0, MathF.Sin(a)) * w; int b0 = va.Count; va.Add(-dx); va.Add(dx); va.Add(dx + Vector3.Up * hh); va.Add(-dx + Vector3.Up * hh); ua.Add(new Vector2(0, 1)); ua.Add(new Vector2(1, 1)); ua.Add(new Vector2(1, 0)); ua.Add(new Vector2(0, 0)); ia.AddRange(new[] { b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3 }); }
+            var arr = new Godot.Collections.Array(); arr.Resize((int)Mesh.ArrayType.Max); arr[(int)Mesh.ArrayType.Vertex] = va.ToArray(); arr[(int)Mesh.ArrayType.TexUV] = ua.ToArray(); arr[(int)Mesh.ArrayType.Index] = ia.ToArray(); quad.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arr);
+            var tufts = new List<(Transform3D t, Color c)>();
+            for (int i = 0; i < 9000 && tufts.Count < 6500; i++)
+            {
+                float x = rng.RandfRange(-150, 150), z = rng.RandfRange(-150, 150); float h = GroundY(x, z); if (h > 3.2f || h < -0.45f) continue;
+                if (MathF.Sqrt(x * x + z * z) < 24 && rng.Randf() < 0.85f) continue; if (RoadDist(x, z) < 2.2f) continue;
+                var (wgt, ex) = GroundWeights(x, z, h); if (wgt.R + ex.X < 0.35f) continue;
+                float sc = 0.7f + rng.Randf() * 0.9f; var b = Basis.FromEuler(new Vector3(0, rng.Randf() * MathF.Tau, 0)).Scaled(new Vector3(sc, sc * (0.7f + rng.Randf() * 0.7f), sc));
+                var col = new Color(0.42f, 0.36f, 0.24f).Lerp(new Color(0.34f, 0.42f, 0.2f), Mathf.Clamp(ex.X * 1.2f, 0, 1)).Darkened(rng.Randf() * 0.35f);
+                tufts.Add((new Transform3D(b, new Vector3(x, h - 0.03f, z)), col.SrgbToLinear()));
+            }
+            var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = quad, InstanceCount = tufts.Count };
+            for (int i = 0; i < tufts.Count; i++) { mm.SetInstanceTransform(i, tufts[i].t); mm.SetInstanceColor(i, tufts[i].c); }
+            quad.SurfaceSetMaterial(0, Look.GrassMaterial());
+            AddChild(new MultiMeshInstance3D { Multimesh = mm, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Name = "Grass" });
+        }
     }
 
     // ---------- network messages ----------
@@ -353,7 +364,7 @@ public partial class GameWorld : Node3D
             var off = new Vector3(MathF.Sin(_yaw) * MathF.Cos(_pitch), MathF.Sin(_pitch), MathF.Cos(_yaw) * MathF.Cos(_pitch)) * _dist;
             var cp = tgt + off; float gy = GroundY(cp.X, cp.Z) + 0.7f; if (cp.Y < gy) cp.Y = gy;
             Cam.GlobalPosition = Cam.GlobalPosition.Lerp(cp, 1f - Mathf.Exp(-20f * dt)); Cam.LookAt(tgt);
-            _ash.GlobalPosition = Cam.GlobalPosition + new Vector3(0, 6, 0); _embers.GlobalPosition = _ash.GlobalPosition;
+            _ash.GlobalPosition = Cam.GlobalPosition + new Vector3(0, 6, 0); _embers.GlobalPosition = _ash.GlobalPosition; _mist.GlobalPosition = new Vector3(Cam.GlobalPosition.X, 0.9f, Cam.GlobalPosition.Z);
         }
         // target ring
         var tv = TargetView;

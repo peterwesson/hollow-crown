@@ -11,7 +11,7 @@ public partial class Main : Node
     public NetClient Net = new();
     public ContentDb Content = null!;
     public static Main I = null!;
-    TitleScreen? _title; GameWorld? _world; Hud? _hud;
+    bool _viewer; TitleScreen? _title; GameWorld? _world; Hud? _hud;
     public string Server = "127.0.0.1:7777"; public string? AutoUser, AutoPass; public bool NoCreate; public float CamYaw = float.NaN, CamPitch = float.NaN, CamDist = float.NaN;
     public static readonly StandardMaterial3D VColMat = MakeVColMat();
     double _pingT, _clock; readonly System.Collections.Generic.List<(double t, string path)> _shots = new(); readonly System.Collections.Generic.List<(double t, string cmd)> _cmds = new();
@@ -27,7 +27,18 @@ public partial class Main : Node
         for (int i = 0; i < args.Length - 1; i++) if (args[i] == "--server") Server = args[i + 1];
         for (int i = 0; i < args.Length - 2; i++) if (args[i] == "--autologin") { AutoUser = args[i + 1]; AutoPass = args[i + 2]; }
         for (int i = 0; i < args.Length; i++) { if (args[i] == "--nocreate") NoCreate = true; if (i + 1 < args.Length) { if (args[i] == "--camyaw") CamYaw = float.Parse(args[i + 1]); if (args[i] == "--campitch") CamPitch = float.Parse(args[i + 1]); if (args[i] == "--camdist") CamDist = float.Parse(args[i + 1]); } }
-        ShowTitle();
+        for (int i = 0; i < args.Length - 1; i++) if (args[i] == "--view")
+        {
+            var vw = new ModelViewer { Names = args[i + 1].Split(',') };
+            for (int j = 0; j < args.Length - 1; j++)
+            {
+                if (args[j] == "--vspacing") vw.Spacing = float.Parse(args[j + 1]);
+                if (args[j] == "--vcam") { var p = args[j + 1].Split(','); vw.CamPos = new Vector3(float.Parse(p[0]), float.Parse(p[1]), float.Parse(p[2])); }
+                if (args[j] == "--vlook") { var p = args[j + 1].Split(','); vw.Look_ = new Vector3(float.Parse(p[0]), float.Parse(p[1]), float.Parse(p[2])); }
+            }
+            AddChild(vw); _viewer = true;
+        }
+        if (!_viewer) ShowTitle();
         for (int i = 0; i < args.Length - 1; i++) if (args[i] == "--cmd") foreach (var part in args[i + 1].Split(';')) { var kv = part.Split('@', 2); _cmds.Add((double.Parse(kv[0]), kv[1])); }
         // test hooks: --screenshot t:path[,t:path]  and  --autologin user pass
         for (int i = 0; i < args.Length - 1; i++) if (args[i] == "--screenshot") foreach (var part in args[i + 1].Split(',')) { var kv = part.Split(':', 2); _shots.Add((double.Parse(kv[0]), kv[1])); }
