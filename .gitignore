@@ -1,0 +1,8 @@
+bin/
+obj/
+.godot/
+.mono/
+dist/
+out/
+*.db
+__pycache__/

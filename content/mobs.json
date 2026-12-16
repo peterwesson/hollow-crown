@@ -1,0 +1,14 @@
+{
+  "mobs": {
+    "ash_wolf":         { "name": "Ash Wolf",            "model": "wolf",     "levelMin": 1, "levelMax": 3, "hp": 38,  "damage": 4,  "speed": 6.0, "aggro": 14, "attackInterval": 1.8, "xp": 14, "respawn": 25,
+                          "loot": [ { "item": "wolf_pelt", "chance": 0.5 } ], "gold": [1, 3] },
+    "hollowed_farmer":  { "name": "Hollowed Farmer",     "model": "hollowed", "levelMin": 3, "levelMax": 5, "hp": 90,  "damage": 7,  "speed": 3.0, "aggro": 10, "attackInterval": 2.4, "xp": 22, "respawn": 30,
+                          "loot": [ { "item": "tarnished_token", "chance": 0.55 }, { "item": "hearth_bread", "chance": 0.1 } ], "gold": [2, 5] },
+    "bog_wretch":       { "name": "Bog Wretch",          "model": "wretch",   "levelMin": 5, "levelMax": 7, "hp": 130, "damage": 9, "speed": 4.0, "aggro": 12, "attackInterval": 2.2, "xp": 30, "respawn": 35,
+                          "loot": [ { "item": "wretch_iron", "chance": 0.55 } ], "gold": [3, 7] },
+    "barrow_guard":     { "name": "Barrow Guard",        "model": "guard",    "levelMin": 7, "levelMax": 9, "hp": 240, "damage": 15, "speed": 3.5, "aggro": 12, "attackInterval": 2.0, "xp": 45, "respawn": 40,
+                          "loot": [ ], "gold": [5, 10] },
+    "orsolt":           { "name": "Orsolt the Unburied", "model": "orsolt",   "levelMin": 10,"levelMax": 10,"hp": 1000,"damage": 22, "speed": 3.5, "aggro": 16, "attackInterval": 2.2, "xp": 400, "respawn": 300, "boss": true,
+                          "loot": [ { "item": "orsolt_signet", "chance": 1.0 } ], "gold": [40, 60] }
+  }
+}

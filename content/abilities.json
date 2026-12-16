@@ -1,0 +1,24 @@
+{
+  "classes": {
+    "warden": {
+      "name": "Warden", "resource": "Resolve", "baseHp": 120, "hpPerLevel": 22, "baseAuto": 9, "autoInterval": 2.0, "autoRange": 3.2, "resourceMax": 100,
+      "blurb": "Armored fighter of the Marrow border. Holds the line, builds Resolve by striking and being struck.",
+      "abilities": ["w_cleave", "w_shieldwall", "w_rally", "w_bash"]
+    },
+    "cinderweaver": {
+      "name": "Cinderweaver", "resource": "Heat", "baseHp": 85, "hpPerLevel": 13, "baseAuto": 0, "autoInterval": 0, "autoRange": 0, "resourceMax": 100,
+      "blurb": "Draws on the Ember directly. Strong at range and always one spell from burning out.",
+      "abilities": ["c_bolt", "c_veil", "c_flare", "c_snuff"]
+    }
+  },
+  "abilities": {
+    "w_cleave":    { "name": "Cleave",      "level": 1, "cooldown": 5,  "range": 3.5, "cost": 20, "damage": 14, "kind": "damage", "icon": "icon_cleave",    "desc": "A heavy blow. Costs 20 Resolve." },
+    "w_bash":      { "name": "Shield Bash", "level": 4, "cooldown": 12, "range": 3.5, "cost": 25, "damage": 10, "kind": "stun",   "duration": 2.5, "icon": "icon_bash", "desc": "Stuns the target for 2.5s. Costs 25 Resolve." },
+    "w_shieldwall":{ "name": "Shield Wall", "level": 2, "cooldown": 25, "range": 0,   "cost": 0,  "kind": "reduce", "amount": 0.5, "duration": 8, "icon": "icon_shield", "desc": "Take 50% less damage for 8s." },
+    "w_rally":     { "name": "Rally Cry",   "level": 3, "cooldown": 30, "range": 0,   "cost": 30, "kind": "hot", "amount": 0.30, "duration": 10, "icon": "icon_rally", "desc": "Recover 30% of max health over 10s. Costs 30 Resolve." },
+    "c_bolt":      { "name": "Ember Bolt",  "level": 1, "cooldown": 1.5,"range": 25,  "cost": -8, "damage": 10, "kind": "damage", "icon": "icon_bolt", "desc": "Hurl a bolt of fire. Adds 8 Heat." },
+    "c_veil":      { "name": "Ash Veil",    "level": 2, "cooldown": 25, "range": 0,   "cost": -10,"kind": "absorb", "amount": 30, "duration": 10, "icon": "icon_veil", "desc": "A veil of ash absorbs damage for 10s. Adds 10 Heat." },
+    "c_flare":     { "name": "Flare",       "level": 3, "cooldown": 8,  "range": 20,  "cost": -20,"damage": 14, "radius": 5, "kind": "aoe", "icon": "icon_flare", "desc": "Burst of heat around the target. Adds 20 Heat." },
+    "c_snuff":     { "name": "Snuff",       "level": 4, "cooldown": 14, "range": 20,  "cost": 0,  "kind": "stun", "duration": 3, "damage": 6, "icon": "icon_snuff", "desc": "Smother the target in ash, stunning it for 3s. Vents 30 Heat.", "vent": 30 }
+  }
+}

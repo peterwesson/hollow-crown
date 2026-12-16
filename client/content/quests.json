@@ -1,0 +1,31 @@
+{
+  "quests": {
+    "q_ashes": { "name": "Ashes at the Gate", "giver": "maren", "turnIn": "maren", "minLevel": 1, "requires": [],
+      "summary": "Warden-Captain Voss wants the wolf packs east of Harrow's End thinned.",
+      "objectives": [ { "type": "kill", "target": "ash_wolf", "count": 5, "text": "Ash Wolves slain" } ],
+      "reward": { "xp": 120, "gold": 15, "items": { "all": [ { "item": "hearth_bread", "count": 3 } ], "warden": [ { "item": "rusted_sword", "count": 1 } ], "cinderweaver": [ { "item": "ash_staff", "count": 1 } ] } } },
+    "q_dead": { "name": "What the Dead Carry", "giver": "maren", "turnIn": "edric", "minLevel": 2, "requires": ["q_ashes"],
+      "summary": "Collect the keepsakes the Hollowed farmers died holding and bring them to Brother Edric at the Weeping Chapel.",
+      "objectives": [ { "type": "collect", "target": "tarnished_token", "count": 4, "text": "Tarnished Tokens collected" } ],
+      "reward": { "xp": 220, "gold": 25, "items": { "all": [ { "item": "edric_censer", "count": 1 } ] } } },
+    "q_iron": { "name": "Salt-Crusted Iron", "giver": "hesk", "turnIn": "hesk", "minLevel": 4, "requires": ["q_ashes"],
+      "summary": "Hesk needs raw iron from the flooded Gravel Mine, guarded by Bog Wretches.",
+      "objectives": [ { "type": "collect", "target": "wretch_iron", "count": 5, "text": "Salt-Crusted Iron collected" } ],
+      "reward": { "xp": 300, "gold": 40, "items": { "warden": [ { "item": "hesk_blade", "count": 1 } ], "cinderweaver": [ { "item": "hesk_focus", "count": 1 } ] } } },
+    "q_pell": { "name": "Pell's Folly", "giver": "nan", "turnIn": "nan", "minLevel": 4, "requires": ["q_dead"],
+      "summary": "Nan Tully's young recruit has wandered into the Gravel Mine. Find him.",
+      "objectives": [ { "type": "talk", "target": "pell", "count": 1, "text": "Find Pell Ashby in the Gravel Mine" } ],
+      "reward": { "xp": 240, "gold": 30, "items": { "all": [ { "item": "warden_mail", "count": 1 } ] } } },
+    "q_whisper": { "name": "A Cold Whisper", "giver": "edric", "turnIn": "edric", "minLevel": 4, "requires": ["q_dead"],
+      "summary": "A woman at the village shrine speaks without speaking. Brother Edric wants to know what she says.",
+      "objectives": [ { "type": "talk", "target": "hushed", "count": 1, "text": "Listen to the Hushed Woman at the shrine" } ],
+      "reward": { "xp": 260, "gold": 0, "items": { "all": [ { "item": "hushed_charm", "count": 1 } ] } } },
+    "q_unburied": { "name": "The Unburied", "giver": "maren", "turnIn": "maren_or_edric", "minLevel": 7, "requires": ["q_dead", "q_iron"],
+      "summary": "Lord Orsolt holds the Hollowed of Barrow Hill in order. Face him, then decide what he is owed.",
+      "objectives": [ { "type": "kill", "target": "orsolt", "count": 1, "text": "Face Orsolt the Unburied" } ],
+      "reward": { "xp": 600, "gold": 100, "items": { "all": [ ] } },
+      "choices": {
+        "break": { "gold": 120, "xp": 600, "text": "Break the barrow and take what is inside." },
+        "rest":  { "gold": 50,  "xp": 800, "text": "Speak the words and let him rest." } } }
+  }
+}

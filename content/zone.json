@@ -1,0 +1,30 @@
+{
+  "id": "ashfen", "name": "The Ashfen", "bounds": 130, "spawnPoint": [0, 3], "safeRadius": 28,
+  "locations": [
+    { "id": "harrows_end", "name": "Harrow's End", "pos": [0, 0], "radius": 30 },
+    { "id": "ash_fields", "name": "The Ash Fields", "pos": [50, -10], "radius": 45 },
+    { "id": "weeping_chapel", "name": "The Weeping Chapel", "pos": [-68, -28], "radius": 22 },
+    { "id": "gravel_mine", "name": "Gravel Mine", "pos": [-58, 68], "radius": 28 },
+    { "id": "barrow_hill", "name": "Barrow Hill", "pos": [82, 82], "radius": 30 }
+  ],
+  "spawns": [
+    { "mob": "ash_wolf",        "center": [35, -35],  "radius": 14, "count": 6 },
+    { "mob": "ash_wolf",        "center": [58, -52],  "radius": 10, "count": 4 },
+    { "mob": "ash_wolf",        "center": [-52, -52], "radius": 8,  "count": 3 },
+    { "mob": "hollowed_farmer", "center": [62, 8],    "radius": 14, "count": 6 },
+    { "mob": "hollowed_farmer", "center": [45, 34],   "radius": 10, "count": 4 },
+    { "mob": "bog_wretch",      "center": [-55, 58],  "radius": 12, "count": 6 },
+    { "mob": "bog_wretch",      "center": [-70, 82],  "radius": 8,  "count": 3 },
+    { "mob": "barrow_guard",    "center": [78, 78],   "radius": 14, "count": 6 },
+    { "mob": "orsolt",          "center": [90, 92],   "radius": 0,  "count": 1 }
+  ],
+  "props": [
+    { "model": "hearthstone", "pos": [0, 0] },
+    { "model": "shrine", "pos": [-14, -14] },
+    { "model": "house", "pos": [14, 14], "rot": 220 }, { "model": "house", "pos": [-12, 15], "rot": 150 },
+    { "model": "tavern", "pos": [18, 6], "rot": 260 }, { "model": "smithy", "pos": [-14, 4], "rot": 100 },
+    { "model": "chapel", "pos": [-72, -34], "rot": 30 },
+    { "model": "mine_entrance", "pos": [-60, 76], "rot": 180 },
+    { "model": "barrow", "pos": [88, 88] }
+  ]
+}

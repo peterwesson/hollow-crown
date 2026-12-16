@@ -1,0 +1,20 @@
+{
+  "items": {
+    "tarnished_token": { "name": "Tarnished Token", "type": "quest", "icon": "icon_token", "desc": "A small keepsake, black with age. Someone's last wish was tied to it." },
+    "wretch_iron":     { "name": "Salt-Crusted Iron", "type": "quest", "icon": "icon_ore", "desc": "Raw iron pulled from the flooded mine, crusted with salt." },
+    "wolf_pelt":       { "name": "Scorched Wolf Pelt", "type": "junk", "value": 4, "icon": "icon_pelt", "desc": "Smells of smoke. Hesk will buy it." },
+    "hearth_bread":    { "name": "Hearth Bread", "type": "consumable", "heal": 60, "value": 3, "icon": "icon_bread", "desc": "Dense, warm and honest. Restores 60 health." },
+    "rusted_sword":    { "name": "Rusted Border Sword", "type": "weapon", "slot": "weapon", "class": "warden", "power": 2, "value": 5, "icon": "icon_sword", "desc": "Standard issue. Past its best." },
+    "ash_staff":       { "name": "Charred Ash Staff", "type": "weapon", "slot": "weapon", "class": "cinderweaver", "power": 2, "value": 5, "icon": "icon_staff", "desc": "Still warm in the hand." },
+    "padded_vest":     { "name": "Padded Vest", "type": "armor", "slot": "chest", "armor": 3, "hp": 10, "value": 8, "icon": "icon_vest", "desc": "Quilted linen. Better than nothing." },
+    "warden_mail":     { "name": "Warden's Mail", "type": "armor", "slot": "chest", "armor": 7, "hp": 25, "value": 40, "icon": "icon_mail", "desc": "A warden's mail shirt, marked with the Marrow knot." },
+    "hesk_blade":      { "name": "Hesk's Karrow Blade", "type": "weapon", "slot": "weapon", "class": "warden", "power": 6, "value": 60, "icon": "icon_sword", "desc": "Karrow steel. It rings when struck." },
+    "hesk_focus":      { "name": "Hesk's Salt-Iron Focus", "type": "weapon", "slot": "weapon", "class": "cinderweaver", "power": 6, "value": 60, "icon": "icon_staff", "desc": "An iron-shod staff that holds heat without cracking." },
+    "edric_censer":    { "name": "Edric's Censer Chain", "type": "armor", "slot": "chest", "armor": 5, "hp": 40, "value": 50, "icon": "icon_censer", "desc": "A blessed chain worn over the heart. It is faintly cold." },
+    "orsolt_signet":   { "name": "Orsolt's Signet", "type": "armor", "slot": "chest", "armor": 9, "hp": 50, "value": 100, "icon": "icon_signet", "desc": "The border lord's signet, still warm." },
+    "hushed_charm":    { "name": "Hushed Charm", "type": "armor", "slot": "chest", "armor": 4, "hp": 30, "value": 30, "icon": "icon_charm", "desc": "A woven charm of grey reeds that hums when no one is speaking." }
+  },
+  "vendors": {
+    "hesk": ["hearth_bread", "rusted_sword", "ash_staff", "padded_vest", "warden_mail"]
+  }
+}

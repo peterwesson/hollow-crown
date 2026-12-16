@@ -1,0 +1,165 @@
+{
+  "npcs": {
+    "maren": {
+      "name": "Warden-Captain Maren Voss", "title": "Marrow Wardens", "model": "npc_warden", "pos": [5, -7], "facing": 200,
+      "dialogue": [
+        { "when": "quest_ready:q_unburied",     "node": "unburied_done" },
+        { "when": "quest_active:q_unburied",    "node": "unburied_wait" },
+        { "when": "quest_available:q_unburied", "node": "unburied_offer" },
+        { "when": "quest_ready:q_ashes",        "node": "ashes_done" },
+        { "when": "quest_active:q_ashes",       "node": "ashes_wait" },
+        { "when": "quest_available:q_ashes",    "node": "ashes_offer" },
+        { "when": "quest_available:q_dead",     "node": "dead_offer" },
+        { "when": "quest_active:q_dead",        "node": "dead_wait" },
+        { "when": "default",                    "node": "greet" }
+      ],
+      "nodes": {
+        "greet": { "text": "Still breathing. Good. Keep it that way, the palisade can't spare the bodies.\n\nThe road's quiet today. That's not a comfort. It's usually quiet right before something stirs.", "options": [
+          { "text": "What can you tell me about the Hollowed?", "next": "lore_hollowed" },
+          { "text": "Goodbye.", "next": null } ] },
+        "lore_hollowed": { "text": "They used to be people. Farmers, wardens, somebody's mother. The Night Plague put them down and the Crown's heat has been waking them up again, one by one.\n\nThey don't hate us. That's the worst of it. They just want something, and we're in the way.", "options": [
+          { "text": "And the Ashbound?", "next": "lore_ashbound" }, { "text": "I'll keep that in mind.", "next": null } ] },
+        "lore_ashbound": { "text": "You wake at the hearthstone when you fall. Don't thank me, I didn't do it, and I'd not wish it on anyone. Every time, you come back a little colder.\n\nBut the Hollowed can't make you one of them. That makes you the only help I've got.", "options": [ { "text": "Understood.", "next": null } ] },
+
+        "ashes_offer": { "text": "You. You're the one that woke at the stone last night. Ashbound.\n\nGood. I've five wardens left and three of them are children. The ash wolves have been coming down to the Fields in packs, starving and half-burned, and they've started taking livestock. Yesterday a child.\n\nThin the packs east of the gate. Five of them should do for now. I'll make it worth your while.", "options": [
+          { "text": "I'll handle it.", "accept": "q_ashes", "next": "ashes_accepted" },
+          { "text": "Not right now.", "next": null } ] },
+        "ashes_accepted": { "text": "Mind the smoke. Wolves like it. They think it's warm.", "options": [ { "text": "On my way.", "next": null } ] },
+        "ashes_wait": { "text": "The wolves are still out there. East of the gate, past the burned fence line. Five of them.", "options": [ { "text": "Right.", "next": null } ] },
+        "ashes_done": { "text": "That's the first honest news I've had this week. Here, take this. And the coin is from the watch fund, which is to say, from me.", "options": [
+          { "text": "Thank you, Captain.", "complete": "q_ashes", "next": "ashes_after" } ] },
+        "ashes_after": { "text": "Come back when you've rested. There's more to do, and it's worse than wolves.", "options": [ { "text": "I will.", "next": null } ] },
+
+        "dead_offer": { "text": "There's a harder job. Something is gathering the Hollowed in the old farmland to the east. They're coming to our fences, standing there, and then walking away.\n\nI want to know why. The farmers out there never leave a body without something on it. Some little thing they were holding when they went down.\n\nBring me four of those keepsakes. Brother Edric at the Weeping Chapel knows more about them than I do. Take them to him, not me.", "options": [
+          { "text": "I'll see what I can find.", "accept": "q_dead", "next": "dead_accepted" },
+          { "text": "Why not bring them to you?", "next": "dead_why" },
+          { "text": "Not yet.", "next": null } ] },
+        "dead_why": { "text": "Because I'll be tempted to burn them. And I'm not sure that's the right answer.\n\n...My husband carried a button in his pocket. They found it on the road. I keep it in a drawer.", "options": [
+          { "text": "I'll bring them to Edric.", "accept": "q_dead", "next": "dead_accepted" }, { "text": "I'm sorry.", "next": null } ] },
+        "dead_accepted": { "text": "The chapel is northwest, past the old shrine road. It sinks a little more every winter. Be careful in the water.", "options": [ { "text": "Understood.", "next": null } ] },
+        "dead_wait": { "text": "Four keepsakes, to Brother Edric. He'll be in the chapel, if he's still himself.", "options": [ { "text": "Understood.", "next": null } ] },
+
+        "unburied_offer": { "text": "I'll not dress this up. There's a Hollowed on Barrow Hill that's holding the rest in order. Lord Orsolt, the last of the border lords. He fell in the year 104 and never lay down.\n\nWhile he stands, the others stay on the hill. If he falls, they either scatter or they go to ground. I do not know which.\n\nBrother Edric thinks he can be put to rest. Hesk says to kill him and be done. I say we've lost too many people to guess wrong.\n\nWhatever you decide, you'll be the one standing there. Will you go?", "options": [
+          { "text": "I'll face him.", "accept": "q_unburied", "next": "unburied_accepted" },
+          { "text": "I need more time.", "next": null } ] },
+        "unburied_accepted": { "text": "Barrow Hill is southeast. Take bread. Take everything you can carry. If you fall, you'll wake at the stone, but the hill remembers you.", "options": [ { "text": "I won't forget.", "next": null } ] },
+        "unburied_wait": { "text": "Barrow Hill, southeast. Come back when the thing is done, whichever way it's done.", "options": [ { "text": "Right.", "next": null } ] },
+        "unburied_done": { "text": "It's quiet on the hill. I heard it from the wall. Like a bell stopped mid-swing.\n\nTell me honestly. Is he gone, or was he put to rest? There's a difference, and we'll both have to live with it.", "options": [
+          { "text": "I broke the barrow. It's done.", "complete": "q_unburied", "choice": "break", "next": "unburied_break" },
+          { "text": "Not yet. Let me think about it.", "next": null } ] },
+        "unburied_break": { "text": "Then the border has its mail and the Hollowed have no lord. Maybe they'll scatter. Maybe they'll come for us.\n\nThat's tomorrow's problem. Thank you. I do mean that.", "options": [ { "text": "Stay alive, Captain.", "next": null } ] }
+      }
+    },
+
+    "edric": {
+      "name": "Brother Edric", "title": "Ashen Brethren", "model": "npc_priest", "pos": [-68, -28], "facing": 90,
+      "dialogue": [
+        { "when": "quest_ready:q_unburied",     "node": "unburied_rest" },
+        { "when": "quest_ready:q_dead",         "node": "dead_done" },
+        { "when": "quest_ready:q_whisper",      "node": "whisper_done" },
+        { "when": "quest_available:q_whisper",  "node": "whisper_offer" },
+        { "when": "quest_active:q_whisper",     "node": "whisper_wait" },
+        { "when": "default",                    "node": "greet" }
+      ],
+      "nodes": {
+        "greet": { "text": "Ah. You came in through the water. You'll forgive the damp, it comes with the vows.\n\nI keep this place as it was. The Brethren left when the peat reached the pews. Someone should stay. They like the company.", "options": [
+          { "text": "They? Who?", "next": "greet_who" }, { "text": "I'll leave you to it.", "next": null } ] },
+        "greet_who": { "text": "The dead, child. They're not gone, only unfinished. Half of what you've been fighting is just a last thought nobody finished.\n\nI tell them stories. It doesn't always help. Sometimes it does.", "options": [ { "text": "I see.", "next": null } ] },
+
+        "dead_done": { "text": "You carry their keepsakes. May I?\n\n...A wedding band. A child's toy horse. The handle of a plough. A key.\n\nThis is how it works, you see. Each of them died holding on to something, and it has been holding on to them ever since. They're not hunting you. They're looking for the person who is waiting at the other end of the keepsake.", "options": [
+          { "text": "Can they be helped?", "complete": "q_dead", "next": "dead_after" } ] },
+        "dead_after": { "text": "Some can. I can lay the tokens at the shrine in the village and say what's needed. The Brethren have done this for centuries.\n\nBut there are those that won't be reached by a prayer. One in particular, on Barrow Hill. A will so strong it holds the rest. That one will need to be dealt with, one way or another.\n\nTake this. It's cold, but it will keep you warm where it matters.", "options": [
+          { "text": "Thank you, Brother.", "next": null } ] },
+
+        "whisper_offer": { "text": "There's something else, if you'll hear it.\n\nA woman has been seen at the shrine in the village. She does not speak to anyone, but those who stood near her say they heard something, as if a name was being said right behind them, over and over.\n\nI'd go myself, but I can't leave the chapel. They'd miss me. Will you listen for me?", "options": [
+          { "text": "I'll go to the shrine.", "accept": "q_whisper", "next": "whisper_accepted" },
+          { "text": "Not now.", "next": null } ] },
+        "whisper_accepted": { "text": "Don't be afraid of her. Or if you are, be afraid quietly. Quiet things hear better.", "options": [ { "text": "I'll be careful.", "next": null } ] },
+        "whisper_wait": { "text": "The shrine, in the village. She stands near the stone. Listen more than you speak.", "options": [ { "text": "I'm going.", "next": null } ] },
+        "whisper_done": { "text": "You've heard her. I can see it. You have the look of someone whose own name sounds odd to them.\n\nWhat did she say?", "options": [
+          { "text": "She said 'Find me.' Over and over.", "complete": "q_whisper", "next": "whisper_after" } ] },
+        "whisper_after": { "text": "...Ah.\n\nThen it's true. The old stories. Ysmere was never silenced. She's calling, and she's calling through people like you.\n\nI'll write it down. Someone will want to know, someday. Take this charm, the Brethren wove it for when the dead speak.", "options": [ { "text": "I will find out.", "next": null } ] },
+
+        "unburied_rest": { "text": "The hill has gone quiet. I felt it from here. Like a door closing softly.\n\nDid you speak the words I taught you? Did you give him leave to lie down?", "options": [
+          { "text": "I did. He's at rest.", "complete": "q_unburied", "choice": "rest", "next": "unburied_rest_done" },
+          { "text": "Not yet.", "next": null } ] },
+        "unburied_rest_done": { "text": "Then he is not gone, he is finished. That is a different thing, and a better one.\n\nThe Hollowed on the hill will wander a while, but they have lost the will that drove them. They'll find their way, in time.\n\nYou've done a kindness that no one will ever thank you for. Let me thank you instead.", "options": [ { "text": "Rest well, Brother.", "next": null } ] }
+      }
+    },
+
+    "hesk": {
+      "name": "Hesk Tolland", "title": "Smith and Trader", "model": "npc_smith", "pos": [-9, 6], "facing": 120,
+      "dialogue": [
+        { "when": "quest_ready:q_iron",      "node": "iron_done" },
+        { "when": "quest_active:q_iron",     "node": "iron_wait" },
+        { "when": "quest_available:q_iron",  "node": "iron_offer" },
+        { "when": "default",                 "node": "greet" }
+      ],
+      "nodes": {
+        "greet": { "text": "Buying or selling? I don't haggle, and I don't lie. Save us both the time.", "options": [
+          { "text": "Let me see your wares.", "shop": true, "next": null },
+          { "text": "What's a Karrow doing out here?", "next": "karrow" },
+          { "text": "Goodbye.", "next": null } ] },
+        "karrow": { "text": "Sent out. That's the polite word. The holds sealed the gates in year 140 and I was on the wrong side with a cart of ore. Sixty years I've been outside.\n\nI send coin home anyway. Through a letterbox in the stone, the way you'd feed a prisoner. I don't know if anyone's reading them.", "options": [ { "text": "I'm sorry, Hesk.", "next": null } ] },
+        "iron_offer": { "text": "You've the look of a fighter. Good. I need raw iron and the only decent seam left is in the Gravel Mine, flooded and crawling with wretches.\n\nFive pieces of salt-crusted iron. Bring them and I'll forge you something worth carrying. I don't give things away, but I pay what a job is worth.", "options": [
+          { "text": "I'll bring your iron.", "accept": "q_iron", "next": "iron_accepted" },
+          { "text": "Not right now.", "next": null } ] },
+        "iron_accepted": { "text": "Mine's southwest. Don't stand in the water. They like it when you do.", "options": [ { "text": "Understood.", "next": null } ] },
+        "iron_wait": { "text": "Five pieces of salt-crusted iron. The mine's southwest. You'll know it by the smell.", "options": [ { "text": "I'm on it.", "next": null } ] },
+        "iron_done": { "text": "That's honest iron. Hm. Let me see it in the light.\n\n...Aye. Give me a moment. You won't regret waiting.", "options": [
+          { "text": "Take your time.", "complete": "q_iron", "next": "iron_after" } ] },
+        "iron_after": { "text": "There. That'll take a hit and give one back. Karrow steel. Don't lose it to some fool's bet.", "options": [ { "text": "Thank you, Hesk.", "next": null } ] }
+      }
+    },
+
+    "nan": {
+      "name": "Nan Tully", "title": "Innkeeper of The Cold Hearth", "model": "npc_innkeeper", "pos": [11, 9], "facing": 250,
+      "dialogue": [
+        { "when": "quest_ready:q_pell",      "node": "pell_done" },
+        { "when": "quest_active:q_pell",     "node": "pell_wait" },
+        { "when": "quest_available:q_pell",  "node": "pell_offer" },
+        { "when": "default",                 "node": "greet" }
+      ],
+      "nodes": {
+        "greet": { "text": "Come in, come in, shut the door. Fire's the only honest thing in this village and I'll not have it disturbed.\n\nI've been pouring in this hall for fifty years. I've heard every lie and half of the truths. Ask and I may tell you.", "options": [
+          { "text": "Any rumors?", "next": "rumors" }, { "text": "Goodbye.", "next": null } ] },
+        "rumors": { "text": "Rumors, is it. Well. They say Lord Orsolt isn't dead, only waiting. They say the Crown's got a heartbeat now. They say Maren's husband didn't die on the road, that he walked off it.\n\nI say a rumor's just a truth that hasn't been paid for yet.", "options": [ { "text": "Thanks, Nan.", "next": null } ] },
+        "pell_offer": { "text": "Pell Ashby, the Warden recruit. Sweet boy, no sense at all. He went off to the Gravel Mine two days past, to prove he could, and nobody's seen him since.\n\nMaren won't send a warden, she can't spare one. But you, you're Ashbound. You can go where they can't. Find him. Tell him Nan says to come home and eat.", "options": [
+          { "text": "I'll find him.", "accept": "q_pell", "next": "pell_accepted" },
+          { "text": "Not now.", "next": null } ] },
+        "pell_accepted": { "text": "He'll be somewhere in the south of the mine. He'll say he's fine. Don't believe him.", "options": [ { "text": "I'll bring him back.", "next": null } ] },
+        "pell_wait": { "text": "Gravel Mine, to the southwest. Look for the boy who's trying very hard not to be scared.", "options": [ { "text": "On my way.", "next": null } ] },
+        "pell_done": { "text": "He's alive? And eating? Ah, thank every cold god we've got.\n\nHe came back an hour ago, white as milk, and went to bed. Here. For your trouble, and for hers.", "options": [
+          { "text": "Take care of him, Nan.", "complete": "q_pell", "next": null } ] }
+      }
+    },
+
+    "pell": {
+      "name": "Pell Ashby", "title": "Warden Recruit", "model": "npc_recruit", "pos": [-60, 80], "facing": 0,
+      "dialogue": [
+        { "when": "quest_active:q_pell", "node": "found" },
+        { "when": "default", "node": "greet" }
+      ],
+      "nodes": {
+        "greet": { "text": "I'm fine. I'm absolutely fine. Don't tell Nan I said that.", "options": [ { "text": "Right.", "next": null } ] },
+        "found": { "text": "You... You're from the village. Nan sent you, didn't she. I'm fine. I was only resting.\n\nThere were wretches in the water. I got in, I got out. I lost my sword, I lost my boots, I did not lose my nerve.\n\n...Mostly. Is it dark already?", "options": [
+          { "text": "Nan says to come home and eat.", "talk": "pell", "next": "found_after" } ] },
+        "found_after": { "text": "I'll go. Tell her I'm coming. And tell her I wasn't scared.\n\nTell her it was only a little bit dark.", "options": [ { "text": "I'll tell her.", "next": null } ] }
+      }
+    },
+
+    "hushed": {
+      "name": "The Hushed Woman", "title": "", "model": "npc_hushed", "pos": [-15, -16], "facing": 45,
+      "dialogue": [
+        { "when": "quest_active:q_whisper", "node": "listen" },
+        { "when": "default", "node": "greet" }
+      ],
+      "nodes": {
+        "greet": { "text": "...", "options": [ { "text": "(Leave her be.)", "next": null } ] },
+        "listen": { "text": "...find me...\n\n...find me...\n\nShe doesn't look at you. The sound seems to come from the stone, from the air, from somewhere behind your own breastbone. It is not frightening. It is just very, very sad.\n\n...find me. I am so warm. I am so tired.", "options": [
+          { "text": "(Listen.)", "talk": "hushed", "next": "listen_after" } ] },
+        "listen_after": { "text": "The words fade. When you look again, the stone is only a stone, and you are alone.", "options": [ { "text": "(Walk back.)", "next": null } ] }
+      }
+    }
+  }
+}
