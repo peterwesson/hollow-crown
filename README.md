@@ -11,7 +11,8 @@ Requires the .NET 11 runtime (ASP.NET not needed) on your server.
 Options: --port, --content, --db, --motd. Accounts and characters live in the SQLite file given by --db; back it up.
 
 ## Play
-Run dist/linux/AshesOfTheHollowCrown.x86_64 or dist/windows/AshesOfTheHollowCrown.exe
+Download the newest client from the repository's Releases page (built by `.github/workflows/client.yml` on every push to main that changes the client, shared library or content), extract it and run AshesOfTheHollowCrown.exe (Windows) or AshesOfTheHollowCrown.x86_64 (Linux).
+When building yourself: run dist/linux/AshesOfTheHollowCrown.x86_64 or dist/windows/AshesOfTheHollowCrown.exe
 (keep the data_* folder beside it). On the title screen enter your server address (host:7777), create an account and character.
 Controls: WASD move, right-mouse turn camera, click target, 1-4 abilities, 5 bread, F talk, I bag, L quests, Enter chat (/z zone, /w name msg), Esc menu.
 
