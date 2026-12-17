@@ -35,7 +35,7 @@ public partial class GameWorld : Node3D
     public override void _Ready()
     {
         Inst = this; if (!float.IsNaN(M.CamYaw)) _yaw = M.CamYaw; if (!float.IsNaN(M.CamPitch)) _pitch = M.CamPitch; if (!float.IsNaN(M.CamDist)) _dist = M.CamDist;
-        BuildRoads(); BuildEnvironment(); BuildTerrain(); BuildWater(); PlaceProps(); Scatter();
+        var swT = System.Diagnostics.Stopwatch.StartNew(); BuildRoads(); BuildEnvironment(); GD.Print("t env ", swT.ElapsedMilliseconds); BuildTerrain(); GD.Print("t terrain ", swT.ElapsedMilliseconds); BuildWater(); PlaceProps(); GD.Print("t props ", swT.ElapsedMilliseconds); Scatter(); GD.Print("t scatter ", swT.ElapsedMilliseconds);
         Cam = new Camera3D { Far = 420, Near = 0.15f, Fov = 62, Current = true }; AddChild(Cam);
         _ring = new MeshInstance3D { Mesh = new TorusMesh { InnerRadius = 0.85f, OuterRadius = 1.0f, Rings = 24, RingSegments = 6 }, Visible = false, MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(1, 0.8f, 0.3f), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
         _ring.Scale = new Vector3(1, 0.15f, 1); AddChild(_ring);
@@ -157,6 +157,22 @@ public partial class GameWorld : Node3D
             var f = ModelLibrary.Instance("palisade"); if (f == null) continue;
             f.Position = new Vector3(x, GroundY(x, z) - 0.1f, z); f.RotationDegrees = new Vector3(0, -Mathf.RadToDeg(a) + 90, 0); AddChild(f);
         }
+        // village dressing: real-scale scanned props around the buildings
+        {
+            var r = new RandomNumberGenerator { Seed = 77 }; string[] kit = { "ph_barrel2", "ph_crate", "ph_crate2", "ph_bucket", "ph_barrels", "ph_ladder" };
+            foreach (var p in C.Zone.Props)
+            {
+                if (p.Model != "house" && p.Model != "tavern" && p.Model != "smithy" && p.Model != "chapel") continue;
+                int n = p.Model == "house" ? 2 : 4;
+                for (int i = 0; i < n; i++)
+                {
+                    float a = r.Randf() * MathF.Tau, d = 5.5f + r.Randf() * 2.5f; float x = p.Pos[0] + MathF.Cos(a) * d, z = p.Pos[1] + MathF.Sin(a) * d;
+                    if (RoadDist(x, z) < 1.5f) continue; bool clash = false; foreach (var o in _occupied) if ((o.X - x) * (o.X - x) + (o.Y - z) * (o.Y - z) < 9f) { clash = true; break; } if (clash) continue;
+                    var it = ModelLibrary.Instance(kit[r.RandiRange(0, kit.Length - 1)]); if (it == null) continue;
+                    it.Position = new Vector3(x, GroundY(x, z), z); it.RotationDegrees = new Vector3(0, r.Randf() * 360, 0); AddChild(it);
+                }
+            }
+        }
         foreach (var (x, z) in new[] { (8f, -10f), (-8f, 12f), (22f, -4f), (-20f, -8f), (4f, 20f) })
         { var lp = ModelLibrary.Instance("lamppost"); if (lp == null) continue; lp.Position = new Vector3(x, GroundY(x, z), z); AddChild(lp); AddLights(lp); }
     }
@@ -190,8 +206,11 @@ public partial class GameWorld : Node3D
         }
         for (int v = 0; v < 3; v++) Multi($"dead_tree{v}", trees[v]);
         var rocks = new List<Transform3D>[] { new(), new(), new() };
-        for (int i = 0; i < 260; i++) { float x = rng.RandfRange(-165, 165), z = rng.RandfRange(-165, 165); if (!Free(x, z, 3f, 8f)) continue; rocks[rng.RandiRange(0, 2)].Add(T(x, z, 0.6f + rng.Randf() * 1.3f, -0.15f)); }
-        for (int v = 0; v < 3; v++) Multi($"rock{v}", rocks[v]);
+        for (int i = 0; i < 150; i++) { float x = rng.RandfRange(-165, 165), z = rng.RandfRange(-165, 165); if (!Free(x, z, 3f, 8f)) continue; int k = rng.Randf() < 0.55f ? 2 : rng.RandiRange(0, 1); float sc = k == 2 ? 3.5f + rng.Randf() * 4f : 0.5f + rng.Randf() * 0.8f; rocks[k].Add(T(x, z, sc, -0.12f, 0.2f)); }
+        Multi("ph_boulder", rocks[0]); Multi("ph_boulder2", rocks[1]); Multi("ph_rock_s", rocks[2]);
+        var logs = new List<Transform3D>[] { new(), new(), new(), new() };
+        for (int i = 0; i < 90; i++) { float x = rng.RandfRange(-160, 160), z = rng.RandfRange(-160, 160); if (!Free(x, z, 3.5f, 6f) || GroundY(x, z) < -0.3f) continue; int k = rng.RandiRange(0, 3); float s = 0.7f + rng.Randf() * 0.5f; var b = Basis.FromEuler(new Vector3(0, rng.Randf() * MathF.Tau, 0)).Scaled(new Vector3(s, s, s)); logs[k].Add(new Transform3D(b, new Vector3(x, GroundY(x, z) + (k == 3 ? 0.35f : 0.1f), z))); }
+        Multi("ph_log", logs[0]); Multi("ph_log2", logs[1]); Multi("ph_stump", logs[2]); Multi("ph_roots", logs[3]);
         var reeds = new List<Transform3D>();
         for (int i = 0; i < 1400 && reeds.Count < 380; i++) { float x = rng.RandfRange(-150, 150), z = rng.RandfRange(-150, 150); float h = GroundY(x, z); if (h > -0.2f || h < -1.4f || !Free(x, z, 2f, 3f)) continue; reeds.Add(T(x, z, 0.9f + rng.Randf() * 0.7f, 0, 0.1f)); }
         Multi("reeds", reeds);

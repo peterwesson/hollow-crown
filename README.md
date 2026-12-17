@@ -20,3 +20,7 @@ Controls: WASD move, right-mouse turn camera, click target, 1-4 abilities, 5 bre
 `dotnet build src/Hollow.Server (needs the .NET 11 SDK; the Godot client project stays on .NET 8 because Godot 4.4 supports nothing newer)`; client: open client/ in Godot 4.4.1 .NET. Assets regenerate via tools/assetgen (python3 gen_models.py, gen_ui.py).
 Test client: `dotnet run --project src/Hollow.Bot -- --class warden --name Botname --host HOST`.
 Note: the Windows build is untested on real Windows; unsigned, so SmartScreen may warn.
+
+## Third-party asset credits (all CC0)
+- Poly Haven (polyhaven.com): ground/wall/cloth/leather textures, props (boulders, logs, barrels, crates etc.) and the overcast sky HDRI.
+- MakeHuman (makehumancommunity.org) base mesh, skeleton and targets: character bodies.

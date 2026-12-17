@@ -6,3 +6,4 @@ dist/
 out/
 *.db
 __pycache__/
+tools/assetgen/ext/

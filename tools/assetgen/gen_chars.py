@@ -1,6 +1,9 @@
 """High-detail characters and creatures. Node names the client animates: Body Head ArmL ArmR LegL LegR (wolf: Body Head Tail LegFL FR BL BR). Glow* nodes become emissive lights."""
 import math
+import numpy as np
 from glb import *
+import mhchar, mhdress
+SH_X = 1.0   # shoulder-width factor for equipment (set per character when a MakeHuman body is used)
 
 H = hexc
 SKINS = {'dusk': H('d2ad93'), 'karrow': H('c0916f')}
@@ -28,18 +31,29 @@ def glow_node(name, c=(0, 0, 0), r=0.05, col=GLOWC):
 
 # ------------------------------------------------------------------ humanoid
 def humanoid(name, skin=SKINS['dusk'], skinmat='skin', torso=H('5a5a66'), tmat='cloth', legs=H('3b3b44'), lmat='cloth', boots=DLEATHER, sleeve=None, smat=None,
-             hair=None, hairmat='fur', sc=1.0, bulk=1.0, beard=None, hood=None, robe=None, hunch=0.0, armlen=1.0, gaunt=False, seed=3, face=None, glove=None, tattered=False):
+             hair=None, hairmat='fur', sc=1.0, bulk=1.0, beard=None, hood=None, robe=None, hunch=0.0, armlen=1.0, gaunt=False, seed=3, face=None, glove=None, tattered=False, mh=None):
     b = bulk; sleeve = sleeve or torso; smat = smat or tmat
     root = Node(name, None, (0, 0, 0), (sc, sc, sc))
+    global SH_X
+    J = None
+    if mh is not None:
+        spec = dict(mh); spec.setdefault('gender', 1.0)
+        bd = mhchar.Body(spec); mhchar.apply_stoop(bd, hunch, armlen); J = bd.J
+        SH_X = abs(J['ArmR'][0]) / 0.27
+        sk = np.array(skin) / np.array([0.93, 0.84, 0.79]) * np.array([0.93, 0.84, 0.79])
+        dres = dict(skin=skin, torso=torso, torso_mat=tmat, legs=legs, legs_mat=lmat, boots=boots, sleeve=sleeve, sleeve_mat=smat, glove=glove, hair=hair, beard=beard, robe=robe,
+                    hair_style=(mh.get('hair_style', 'short')), hollow=(skinmat == 'hollow'), iris=mh.get('iris', (1.0, 1.0, 1.0)), hem=mh.get('hem', 0.86), sleeve_to=mh.get('sleeve_to', 0.0), boot_top=mh.get('boot_top', 0.36))
+        root.mh = {'J': J, 'meshes': mhdress.dress(bd, dres)}
+    else: SH_X = 1.0
     # ---- body (torso, hips, neck, belt, optional robe skirt)
     def body(m):
-        squad(m, (0, 0.96, 0), (0.185 * b, 0.12, 0.12 * b), legs, lmat, seg=(14, 8))                                   # pelvis
-        squad(m, (0, 1.12, 0), (0.17 * b, 0.17, 0.115 * b), torso, tmat, seg=(14, 8), taper=(0.85, 1.0))               # waist/abdomen
-        squad(m, (0, 1.36, 0.005), (0.215 * b, 0.19, 0.14 * b), torso, tmat, e=(0.85, 0.9), seg=(16, 10), taper=(0.9, 1.0))  # chest
-        squad(m, (0, 1.55, -0.01), (0.07, 0.06, 0.07), skin, skinmat, seg=(10, 6))                                      # neck
-        lathe(m, (0, 0.99, 0), [(0.2 * b, -0.025), (0.205 * b, -0.025), (0.205 * b, 0.025), (0.2 * b, 0.025)], DLEATHER, 'leather', 16, scale_z=0.66)  # belt
-        rbox(m, (0, 0.99, 0.135 * b), (0.06, 0.05, 0.02), IRON, 'metal', 0.006)                                          # buckle
-        rbox(m, (0.17 * b, 0.93, 0.03), (0.07, 0.1, 0.09), LEATHER, 'leather', 0.015, rot=(0, 0, -8), round_edges=True)  # pouch
+        if mh is None: squad(m, (0, 0.96, 0), (0.185 * b, 0.12, 0.12 * b), legs, lmat, seg=(14, 8))                                   # pelvis
+        if mh is None: squad(m, (0, 1.12, 0), (0.17 * b, 0.17, 0.115 * b), torso, tmat, seg=(14, 8), taper=(0.85, 1.0))               # waist/abdomen
+        if mh is None: squad(m, (0, 1.36, 0.005), (0.215 * b, 0.19, 0.14 * b), torso, tmat, e=(0.85, 0.9), seg=(16, 10), taper=(0.9, 1.0))  # chest
+        if mh is None: squad(m, (0, 1.55, -0.01), (0.07, 0.06, 0.07), skin, skinmat, seg=(10, 6))                                      # neck
+        if mh is None: lathe(m, (0, 0.99, 0), [(0.2 * b, -0.025), (0.205 * b, -0.025), (0.205 * b, 0.025), (0.2 * b, 0.025)], DLEATHER, 'leather', 16, scale_z=0.66)  # belt
+        if mh is None: rbox(m, (0, 0.99, 0.135 * b), (0.06, 0.05, 0.02), IRON, 'metal', 0.006)                                          # buckle
+        if mh is None: rbox(m, (0.17 * b, 0.93, 0.03), (0.07, 0.1, 0.09), LEATHER, 'leather', 0.015, rot=(0, 0, -8), round_edges=True)  # pouch
         if robe:
             lathe(m, (0, 0, 0), [(0.19 * b, 1.02), (0.25 * b, 0.75), (0.30 * b, 0.4), (0.34 * b, 0.12), (0.35 * b, 0.05)], robe, 'cloth1', 18, scale_z=0.9)
             lathe(m, (0, 0, 0), [(0.35 * b, 0.05), (0.33 * b, 0.05)], mul(robe, 0.7), 'cloth1', 18, scale_z=0.9)
@@ -48,6 +62,11 @@ def humanoid(name, skin=SKINS['dusk'], skinmat='skin', torso=H('5a5a66'), tmat='
     f = face or {}
     def headm(m):
         sk = f.get('skin', skin)
+        if mh is not None:
+            if hood is not None:
+                squad(m, (0, 0.1, -0.03), (0.135, 0.17, 0.15), hood, 'cloth1', seg=(14, 10), cut=(0.05, 1.0))
+                lathe(m, (0, 0.2, -0.13), [(0.09, -0.12), (0.055, 0.0), (0.0, 0.16)], hood, 'cloth1', 10, rot=(-55, 0, 0))
+            return
         squad(m, (0, 0.12, 0.005), (0.098, 0.12, 0.108), sk, skinmat, e=(0.9, 0.95), seg=(16, 12))                       # cranium
         squad(m, (0, 0.04, 0.035), (0.082, 0.075, 0.085), sk, skinmat, seg=(12, 8))                                       # jaw/chin
         squad(m, (0, 0.055, 0.1), (0.018, 0.055, 0.025), sk, skinmat, seg=(8, 6), rot=(-12, 0, 0))                          # nose bridge
@@ -66,11 +85,12 @@ def humanoid(name, skin=SKINS['dusk'], skinmat='skin', torso=H('5a5a66'), tmat='
         if hood is not None:
             squad(m, (0, 0.1, -0.03), (0.135, 0.17, 0.15), hood, 'cloth1', seg=(14, 10), cut=(0.05, 1.0))
             lathe(m, (0, 0.2, -0.13), [(0.09, -0.12), (0.055, 0.0), (0.0, 0.16)], hood, 'cloth1', 10, rot=(-55, 0, 0))
-    root.add(part('Head', headm, (0, 1.6, hunch * 0.15), seed + 1))
+    root.add(part('Head', headm, (0, 1.6, hunch * 0.15) if mh is None else (0.0, J['Head'][1] - 0.005, J['Head'][2] + 0.045), seed + 1))
     # ---- arms
     for side, sx in (('L', -1), ('R', 1)):
         def arm(m, sx=sx):
             L = armlen
+            if mh is not None: return
             squad(m, (0, 0.0, 0), (0.075 * b, 0.07, 0.075 * b), sleeve, smat, seg=(10, 7))                               # shoulder cap
             limb(m, [(0, 0.0, 0), (0, -0.16 * L, 0.0), (0, -0.3 * L, 0.01)], [0.058 * b, 0.05 * b, 0.045 * b], sleeve, smat, 9)  # upper arm
             squad(m, (0, -0.3 * L, 0.01), (0.044 * b, 0.044, 0.044 * b), sleeve, smat, seg=(8, 6))                       # elbow
@@ -80,10 +100,11 @@ def humanoid(name, skin=SKINS['dusk'], skinmat='skin', torso=H('5a5a66'), tmat='
             squad(m, (sx * -0.03, -0.6 * L, 0.05), (0.012, 0.03, 0.014), hc, hm, seg=(6, 5), rot=(0, 0, sx * 25))        # thumb
             for fi in range(4): squad(m, (-0.021 + fi * 0.014, -0.675 * L, 0.04), (0.007, 0.028, 0.009), hc, hm, seg=(6, 5))  # fingers
             if tattered: sheet(m, lambda u, v: (sx * 0.0 + (u - 0.5) * 0.12, -0.3 - v * 0.28 - (u % 0.3) * 0.1, 0.06 + 0.03 * math.sin(u * 6)), 4, 3, sleeve, 'cloth')
-        root.add(part('Arm' + side, arm, (sx * 0.27 * b, 1.49, 0), seed + 2))
+        root.add(part('Arm' + side, arm, (sx * 0.27 * b, 1.49, 0) if mh is None else (J['Hand' + side][0], J['Hand' + side][1] + 0.58 * armlen, J['Hand' + side][2] - 0.03), seed + 2))
     # ---- legs
     for side, sx in (('L', -1), ('R', 1)):
         def leg(m, sx=sx):
+            if mh is not None: return
             limb(m, [(0, 0.0, 0), (0, -0.22, 0.01), (0, -0.45, 0.012)], [0.095 * b, 0.082 * b, 0.062 * b], legs, lmat, 10)    # thigh
             squad(m, (0, -0.46, 0.015), (0.06, 0.06, 0.06), legs, lmat, seg=(8, 6))                                         # knee
             limb(m, [(0, -0.46, 0.015), (0, -0.66, -0.005), (0, -0.84, -0.005)], [0.06 * b, 0.05 * b, 0.04 * b], boots, 'leather', 10)  # shin in boot
@@ -92,7 +113,7 @@ def humanoid(name, skin=SKINS['dusk'], skinmat='skin', torso=H('5a5a66'), tmat='
             rbox(m, (0, -0.935, 0.045), (0.098, 0.016, 0.2), mul(boots, 0.6), 'leather', 0.006)                              # sole
             squad(m, (0, -0.895, 0.135), (0.044, 0.035, 0.05), boots, 'leather', seg=(8, 6))                                 # toe cap
         root.add(part('Leg' + side, leg, (sx * 0.095 * b, 0.95, 0), seed + 3))
-    if hunch:
+    if hunch and mh is None:
         for c in root.children:
             if c.name == 'Body': c.t = (0, 0, hunch * 0.08)
     return root
@@ -123,9 +144,10 @@ def staff(m, orb=True):
     lathe(m, (0, 0, 0), [(0.035, 1.43), (0.04, 1.47), (0.028, 1.5)], IRON, 'metal', 8)
 
 def pauldron(m, sx, color, mat='metal', big=1.0):
-    squad(m, (sx * 0.31, 1.52, 0), (0.12 * big, 0.07 * big, 0.12 * big), color, mat, e=(0.8, 1), seg=(12, 7), rot=(0, 0, sx * -18))
-    squad(m, (sx * 0.33, 1.47, 0), (0.12 * big, 0.055 * big, 0.12 * big), mul(color, 0.9), mat, e=(0.8, 1), seg=(12, 7), rot=(0, 0, sx * -18))
-    squad(m, (sx * 0.34, 1.425, 0), (0.115 * big, 0.045 * big, 0.115 * big), mul(color, 0.82), mat, e=(0.8, 1), seg=(12, 7), rot=(0, 0, sx * -18))
+    sx0 = sx; sx = sx * SH_X
+    squad(m, (sx * 0.31, 1.52, 0), (0.12 * big, 0.07 * big, 0.12 * big), color, mat, e=(0.8, 1), seg=(12, 7), rot=(0, 0, sx0 * -18))
+    squad(m, (sx * 0.33, 1.47, 0), (0.12 * big, 0.055 * big, 0.12 * big), mul(color, 0.9), mat, e=(0.8, 1), seg=(12, 7), rot=(0, 0, sx0 * -18))
+    squad(m, (sx * 0.34, 1.425, 0), (0.115 * big, 0.045 * big, 0.115 * big), mul(color, 0.82), mat, e=(0.8, 1), seg=(12, 7), rot=(0, 0, sx0 * -18))
     for k in (-1, 0, 1): squad(m, (sx * 0.33 + sx * 0.02, 1.54 + abs(k) * -0.01, k * 0.07), (0.012, 0.012, 0.012), IRON, 'metal', seg=(6, 5))
 
 def helm_open(m, color=STEEL, crest=None):
@@ -146,12 +168,13 @@ def cloak(m, color, w=0.56, h=1.05, y0=1.52, z=-0.17, mat='cloth', tatter=0.0):
     sheet(m, fn, 14, 10, color, mat)
 
 # --------------------------------------------------------------- players
+MHB = {'dusk': dict(gender=1.0, muscle=0.5, weight=0.42, race=(0, 0, 1), hair_style='medium'), 'karrow': dict(gender=1.0, muscle=0.78, weight=0.62, race=(0.1, 0, 0.9), hair_style='medium')}
 def player(cls, race):
     skin = SKINS[race]; kar = race == 'karrow'
-    sc = 0.9 if kar else 1.0; bulk = 1.22 if kar else 1.0
+    sc = 0.9 if kar else 1.0; bulk = (1.22 if kar else 1.0) * 0.8
     hair = H('2b2118') if race == 'dusk' else H('8a4f24'); beard = H('8a4f24') if kar else None
     if cls == 'warden':
-        r = humanoid(f'player_{cls}_{race}', skin, 'skin', H('7e8794'), 'metal', H('3f4450'), 'cloth', DLEATHER, sleeve=H('4b505c'), smat='cloth1', hair=hair, sc=sc, bulk=bulk, beard=beard, glove=DLEATHER, seed=5, face={'scar': race == 'dusk'})
+        r = humanoid(f'player_{cls}_{race}', skin, 'skin', H('7e8794'), 'metal', H('3f4450'), 'cloth', DLEATHER, sleeve=H('4b505c'), smat='cloth1', hair=hair, sc=sc, bulk=bulk, beard=beard, glove=DLEATHER, seed=5, face={'scar': race == 'dusk'}, mh=MHB[race])
         body = [c for c in r.children if c.name == 'Body'][0]; head = [c for c in r.children if c.name == 'Head'][0]
         arR = [c for c in r.children if c.name == 'ArmR'][0]; arL = [c for c in r.children if c.name == 'ArmL'][0]
         def plate(m):
@@ -179,7 +202,7 @@ def player(cls, race):
         return r
     else:
         robe, trim = H('4a3156'), H('b07a3a')
-        r = humanoid(f'player_{cls}_{race}', skin, 'skin', H('5e3d52'), 'cloth1', H('3d2b46'), 'cloth1', DLEATHER, sleeve=H('4a3156'), smat='cloth1', hair=hair, sc=sc, bulk=bulk, beard=beard, robe=H('45304f'), hood=H('3a2845'), seed=6, glove=None)
+        r = humanoid(f'player_{cls}_{race}', skin, 'skin', H('5e3d52'), 'cloth1', H('3d2b46'), 'cloth1', DLEATHER, sleeve=H('4a3156'), smat='cloth1', hair=hair, sc=sc, bulk=bulk, beard=beard, robe=H('45304f'), hood=H('3a2845'), seed=6, glove=None, mh=MHB[race])
         body = [c for c in r.children if c.name == 'Body'][0]; arR = [c for c in r.children if c.name == 'ArmR'][0]; arL = [c for c in r.children if c.name == 'ArmL'][0]
         def kit(m):
             lathe(m, (0, 1.03, 0), [(0.215 * bulk, -0.02), (0.22 * bulk, -0.02), (0.22 * bulk, 0.03), (0.215 * bulk, 0.03)], trim, 'cloth1', 16, scale_z=0.7)                    # sash
@@ -200,7 +223,7 @@ def player(cls, race):
 def _find(r, n): return [c for c in r.children if c.name == n][0]
 
 def npc_warden():  # veteran captain
-    r = humanoid('npc_warden', SKINS['dusk'], 'skin', H('76808c'), 'metal', H('3b3f4a'), 'cloth', DLEATHER, sleeve=H('5a2f2f'), smat='cloth1', hair=H('b9b4aa'), beard=H('b9b4aa'), glove=DLEATHER, seed=11, face={'scar': True})
+    r = humanoid('npc_warden', SKINS['dusk'], 'skin', H('76808c'), 'metal', H('3b3f4a'), 'cloth', DLEATHER, sleeve=H('5a2f2f'), smat='cloth1', hair=H('b9b4aa'), beard=H('b9b4aa'), glove=DLEATHER, seed=11, face={'scar': True}, mh=dict(age=0.66, muscle=0.62, weight=0.55, race=(0,0,1), hair_style='short'), bulk=0.82)
     body, head, arR = _find(r, 'Body'), _find(r, 'Head'), _find(r, 'ArmR')
     pm = Mesh(2); pauldron(pm, -1, H('6c7480')); pauldron(pm, 1, H('6c7480')); r.add(Node('Pauldrons', pm))
     cm = Mesh(9, jitter=0.1); cloak(cm, H('7a2a2a'), 0.56, 1.1, 1.52, -0.16, 'cloth', 0.12); r.add(Node('Cape', cm))
@@ -209,7 +232,7 @@ def npc_warden():  # veteran captain
     sw = part('Weapon', lambda m: sword(m, 0.85, wear=1), (0, -0.64, 0.04)); sw.mesh.v = [[(p[0], p[1] * 0.2588 - p[2] * 0.9659, p[1] * 0.9659 + p[2] * 0.2588)] + v[1:] for v in sw.mesh.v for p in [v[0]]]; arR.add(sw)
     return r
 def npc_priest():
-    r = humanoid('npc_priest', SKINS['dusk'], 'skin', H('8a8a94'), 'cloth1', H('6e6e78'), 'cloth1', H('55555e'), hair=None, hood=H('84848f'), robe=H('77777f'), seed=12, face={'skin': H('c8b5a5')})
+    r = humanoid('npc_priest', SKINS['dusk'], 'skin', H('8a8a94'), 'cloth1', H('6e6e78'), 'cloth1', H('55555e'), hair=None, hood=H('84848f'), robe=H('77777f'), seed=12, face={'skin': H('c8b5a5')}, mh=dict(age=0.8, muscle=0.15, weight=0.3, race=(0,0,1)), bulk=0.8)
     body, arR = _find(r, 'Body'), _find(r, 'ArmR')
     k = Mesh(2); lathe(k, (0, 0, 0), [(0.0, 1.57), (0.15, 1.53), (0.24, 1.44), (0.25, 1.38)], H('6a6a74'), 'cloth1', 14, scale_z=0.8); body.mesh.extend(k)  # mantle
     rbox(k, (0, 0.95, 0.205), (0.05, 0.5, 0.012), H('a08a46'), 'cloth1', 0.004)
@@ -217,25 +240,25 @@ def npc_priest():
     arR.add(glow_node('GlowCenser', (0.02, -1.02, 0.05), 0.03, H('ff9a3c')))
     return r
 def npc_smith():
-    r = humanoid('npc_smith', SKINS['karrow'], 'skin', H('7a5a46'), 'leather', H('4a423c'), 'cloth', DLEATHER, sleeve=H('c0916f'), smat='skin', hair=H('b0521e'), beard=H('b0521e'), sc=0.92, bulk=1.4, glove=DLEATHER, seed=13)
+    r = humanoid('npc_smith', SKINS['karrow'], 'skin', H('7a5a46'), 'leather', H('4a423c'), 'cloth', DLEATHER, sleeve=H('c0916f'), smat='skin', hair=H('b0521e'), beard=H('b0521e'), sc=0.92, bulk=1.1, glove=DLEATHER, seed=13, mh=dict(age=0.56, muscle=0.92, weight=0.72, race=(0.15,0,0.85), hair_style='short'))
     body, arR = _find(r, 'Body'), _find(r, 'ArmR')
     ap = Mesh(2); rbox(ap, (0, 1.05, 0.2), (0.34, 0.62, 0.03), DLEATHER, 'leather', 0.012, taper=0.85, round_edges=True); [rbox(ap, (sx * 0.12, 1.42, 0.17), (0.02, 0.22, 0.02), DLEATHER, 'leather', 0.004, rot=(-20, 0, sx * 10)) for sx in (-1, 1)]; body.mesh.extend(ap)
     ham = part('Hammer', lambda m: (limb(m, [(0, -0.3, 0), (0, 0.45, 0)], [0.022, 0.026], DWOOD, 'planks', 8), rbox(m, (0, 0.48, 0), (0.09, 0.1, 0.22), DSTEEL, 'metal', 0.015, round_edges=True)), (0, -0.62, 0.06)); arR.add(ham)
     return r
 def npc_innkeeper():
-    r = humanoid('npc_innkeeper', SKINS['dusk'], 'skin', H('8a5a50'), 'cloth1', H('6a463f'), 'cloth1', DLEATHER, hair=H('cfcac0'), sc=0.94, robe=H('6a463f'), seed=14, bulk=1.1)
+    r = humanoid('npc_innkeeper', SKINS['dusk'], 'skin', H('8a5a50'), 'cloth1', H('6a463f'), 'cloth1', DLEATHER, hair=H('cfcac0'), sc=0.94, robe=H('6a463f'), seed=14, bulk=0.88, mh=dict(gender=0.0, age=0.62, muscle=0.35, weight=0.62, race=(0,0,1), hair_style='long'))
     body = _find(r, 'Body'); head = _find(r, 'Head')
     ap = Mesh(2); lathe(ap, (0, 0, 0), [(0.2, 1.05), (0.255, 0.8), (0.3, 0.5), (0.33, 0.25)], H('d0c8b4'), 'cloth1', 14, scale_z=0.5, phase=-0.0); body.mesh.v = body.mesh.v
     rbox(ap, (0, 0.78, 0.215), (0.36, 0.62, 0.02), H('d0c8b4'), 'cloth1', 0.01, taper=1.1, round_edges=True); body.mesh.extend(ap)
     bm = Mesh(2); squad(bm, (0, 0.2, -0.1), (0.07, 0.07, 0.07), H('cfcac0'), 'fur', seg=(8, 6)); head.mesh.extend(bm)
     return r
 def npc_recruit():
-    r = humanoid('npc_recruit', SKINS['dusk'], 'skin', H('76604a'), 'leather', H('4e4338'), 'cloth', DLEATHER, hair=H('c8a05a'), sc=0.84, seed=15, glove=None)
+    r = humanoid('npc_recruit', SKINS['dusk'], 'skin', H('76604a'), 'leather', H('4e4338'), 'cloth', DLEATHER, hair=H('c8a05a'), sc=0.84, seed=15, glove=None, bulk=0.8, mh=dict(age=0.4, muscle=0.45, weight=0.4, race=(0,0,1), hair_style='short'))
     body = _find(r, 'Body'); tb = Mesh(2); rbox(tb, (0, 1.12, 0.17), (0.3, 0.52, 0.02), H('8a3030'), 'cloth1', 0.01, round_edges=True); body.mesh.extend(tb)
     sp = part('Weapon', lambda m: (limb(m, [(0, -0.5, 0), (0, 1.2, 0)], [0.016, 0.016], DWOOD, 'planks', 7), lathe(m, (0, 1.25, 0), [(0.03, -0.06), (0.04, 0.0), (0, 0.2)], STEEL, 'metal', 6)), (0, -0.6, 0.05)); _find(r, 'ArmR').add(sp)
     return r
 def npc_hushed():
-    r = humanoid('npc_hushed', H('d8d8e4'), 'hollow', H('a8a8bc'), 'cloth1', H('a8a8bc'), 'cloth1', H('9a9aac'), hair=H('b8b8cc'), robe=H('a4a4b8'), seed=16, face={'skin': H('d8d8e4')}, tattered=True)
+    r = humanoid('npc_hushed', H('d8d8e4'), 'hollow', H('a8a8bc'), 'cloth1', H('a8a8bc'), 'cloth1', H('9a9aac'), hair=H('b8b8cc'), robe=H('a4a4b8'), seed=16, face={'skin': H('d8d8e4')}, tattered=True, bulk=0.8, mh=dict(gender=0.3, age=0.6, muscle=0.1, weight=0.2, hair_style='long'))
     cm = Mesh(2, jitter=0.1); cloak(cm, H('b8b8cc'), 0.8, 1.7, 1.62, -0.2, 'cloth', 0.3); r.add(Node('Veil', cm)); r.add(glow_node('GlowHeart', (0, 1.32, 0.17), 0.04, H('9aa8ff')))
     return r
 
@@ -247,7 +270,7 @@ def _ribs(m, color=BONE, y=1.34, z=0.1, n=5, w=0.15):
     limb(m, [(0, y + 0.15, z * 0.95), (0, y - 0.15, z * 0.95)], [0.012, 0.012], color, 'bone', 6)
 
 def hollowed(name='hollowed', skin=H('9a9da2'), torso=H('5e5a4a'), legs=H('4a463c'), sc=1.0, hunch=0.12, seed=21, tool=None, mossy=False):
-    r = humanoid(name, skin, 'hollow', torso, 'cloth1', legs, 'cloth1', H('34312b'), sleeve=skin, smat='hollow', hair=None, sc=sc, hunch=hunch, armlen=1.22, seed=seed, face={'skin': skin}, tattered=True)
+    r = humanoid(name, skin, 'hollow', torso, 'cloth1', legs, 'cloth1', H('34312b'), sleeve=skin, smat='hollow', hair=None, sc=sc, hunch=hunch, armlen=1.22, seed=seed, face={'skin': skin}, tattered=True, bulk=0.8, mh=dict(age=0.6, muscle=0.1, weight=0.05, race=(0,0,1)))
     body, head = _find(r, 'Body'), _find(r, 'Head')
     rm = Mesh(3); _ribs(rm); body.mesh.extend(rm)
     tm = Mesh(4, jitter=0.12)
@@ -282,7 +305,7 @@ def bog_wretch():
 
 def barrow_guard(name='guard', sc=1.05, big=False):
     skin = H('7e8288'); armor = H('6a7078') if not big else H('3e3a46')
-    r = humanoid(name, skin, 'hollow', armor, 'metal', H('353840'), 'cloth1', H('2c2e34'), sleeve=H('4a4f58'), smat='metal', hair=None, sc=sc, bulk=1.15 if big else 1.0, hunch=0.04, seed=31 if not big else 33, face={'skin': skin}, glove=H('3a3e46'), armlen=1.1)
+    r = humanoid(name, skin, 'hollow', armor, 'metal', H('353840'), 'cloth1', H('2c2e34'), sleeve=H('4a4f58'), smat='metal', hair=None, sc=sc, bulk=0.95 if big else 0.82, hunch=0.04, seed=31 if not big else 33, face={'skin': skin}, glove=H('3a3e46'), armlen=1.1, mh=dict(age=0.6, muscle=0.85 if big else 0.6, weight=0.5, race=(0,0,1)))
     body, head, arR, arL = _find(r, 'Body'), _find(r, 'Head'), _find(r, 'ArmR'), _find(r, 'ArmL')
     bm = Mesh(2)
     squad(bm, (0, 1.37, 0.02), (0.235, 0.205, 0.155), armor, 'obsidian' if big else 'metal', e=(0.8, 0.85), seg=(18, 10), taper=(0.9, 1.0))

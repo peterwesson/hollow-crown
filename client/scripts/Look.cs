@@ -85,11 +85,11 @@ uniform sampler2D n_dirt   : hint_normal, repeat_enable, filter_linear_mipmap_an
 uniform sampler2D n_rock   : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D n_mud    : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D noise    : repeat_enable, filter_linear_mipmap;
-uniform vec3 tint_ground : source_color = vec3(0.34, 0.32, 0.34);
-uniform vec3 tint_dirt   : source_color = vec3(0.52, 0.40, 0.30);
-uniform vec3 tint_rock   : source_color = vec3(0.50, 0.49, 0.52);
-uniform vec3 tint_mud    : source_color = vec3(0.25, 0.20, 0.17);
-uniform vec3 tint_moss   : source_color = vec3(0.38, 0.46, 0.24);
+uniform vec3 tint_ground : source_color = vec3(0.72, 0.70, 0.68);
+uniform vec3 tint_dirt   : source_color = vec3(0.80, 0.74, 0.68);
+uniform vec3 tint_rock   : source_color = vec3(0.85, 0.85, 0.87);
+uniform vec3 tint_mud    : source_color = vec3(0.62, 0.58, 0.54);
+uniform vec3 tint_moss   : source_color = vec3(0.70, 0.85, 0.55);
 varying vec3 wpos; varying vec3 wnorm; varying vec4 w4; varying vec2 w2;
 void vertex(){
   wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -203,25 +203,24 @@ void fragment(){
     {
         var sun = new DirectionalLight3D
         {
-            RotationDegrees = new Vector3(-22, -118, 0), LightColor = new Color("ffd2a8"), LightEnergy = 1.7f, ShadowEnabled = true,
+            RotationDegrees = new Vector3(-32, -118, 0), LightColor = new Color("ffe6cc"), LightEnergy = 1.6f, ShadowEnabled = true,
             DirectionalShadowMode = DirectionalLight3D.ShadowMode.Parallel4Splits, DirectionalShadowMaxDistance = 130, ShadowBlur = 1.6f, ShadowBias = 0.04f, ShadowNormalBias = 1.2f,
             DirectionalShadowSplit1 = 0.06f, DirectionalShadowSplit2 = 0.2f, DirectionalShadowSplit3 = 0.5f,
         };
         parent.AddChild(sun);
-        var fill = new DirectionalLight3D { RotationDegrees = new Vector3(-35, 62, 0), LightColor = new Color("8ea0e0"), LightEnergy = 0.5f, ShadowEnabled = false };
+        var fill = new DirectionalLight3D { RotationDegrees = new Vector3(-35, 62, 0), LightColor = new Color("a8b8d8"), LightEnergy = 0.25f, ShadowEnabled = false };
         parent.AddChild(fill);
-        var skyMat = new ShaderMaterial { Shader = Make(SkyShader) };
-        var sunDir = sun.GlobalTransform.Basis.Z; if (!sun.IsInsideTree()) sunDir = new Basis(Quaternion.FromEuler(new Vector3(Mathf.DegToRad(-22), Mathf.DegToRad(-118), 0))).Z;
-        skyMat.SetShaderParameter("sun_dir", sunDir);
+        var hdr = GD.Load<Texture2D>("res://assets/sky/sky.hdr");
+        var skyMat = new PanoramaSkyMaterial { Panorama = hdr, Filter = true, EnergyMultiplier = 0.6f };
         var env = new Godot.Environment
         {
-            BackgroundMode = Godot.Environment.BGMode.Sky, Sky = new Sky { SkyMaterial = skyMat, RadianceSize = Sky.RadianceSizeEnum.Size128 },
-            AmbientLightSource = Godot.Environment.AmbientSource.Sky, AmbientLightSkyContribution = 0.45f, AmbientLightColor = new Color("8c93b8"), AmbientLightEnergy = 1.1f,
+            BackgroundMode = Godot.Environment.BGMode.Sky, Sky = new Sky { SkyMaterial = skyMat, RadianceSize = System.Environment.GetEnvironmentVariable("HOLLOW_LOWGFX") == "1" ? Sky.RadianceSizeEnum.Size32 : Sky.RadianceSizeEnum.Size256 },
+            AmbientLightSource = Godot.Environment.AmbientSource.Sky, AmbientLightSkyContribution = 1.0f, AmbientLightEnergy = 1.0f,
             ReflectedLightSource = Godot.Environment.ReflectionSource.Sky,
             TonemapMode = Godot.Environment.ToneMapper.Aces, TonemapExposure = 1.05f, TonemapWhite = 6.0f,
-            FogEnabled = true, FogLightColor = new Color("6d4d5a"), FogDensity = 0.0075f, FogSkyAffect = 0.55f, FogSunScatter = 0.5f, FogAerialPerspective = 0.3f,
+            FogEnabled = true, FogLightColor = new Color("3c424d"), FogDensity = 0.011f, FogSkyAffect = 0.6f, FogSunScatter = 0.25f, FogAerialPerspective = 0.3f,
             GlowEnabled = true, GlowIntensity = 0.7f, GlowStrength = 1.0f, GlowBloom = 0.08f, GlowHdrThreshold = 1.0f, GlowBlendMode = Godot.Environment.GlowBlendModeEnum.Softlight,
-            AdjustmentEnabled = true, AdjustmentContrast = 1.12f, AdjustmentSaturation = 0.95f, AdjustmentBrightness = 1.0f,
+            AdjustmentEnabled = true, AdjustmentContrast = 1.08f, AdjustmentSaturation = 0.85f, AdjustmentBrightness = 1.0f,
         };
         parent.AddChild(new WorldEnvironment { Environment = env });
         return sun;

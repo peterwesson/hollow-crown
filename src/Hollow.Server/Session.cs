@@ -26,7 +26,7 @@ public sealed class Session
             using var idle = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
             while (!_cts.IsCancellationRequested)
             {
-                idle.CancelAfter(TimeSpan.FromSeconds(45));
+                idle.CancelAfter(TimeSpan.FromSeconds(int.TryParse(Environment.GetEnvironmentVariable("HOLLOW_IDLE_SECS"), out var isec) ? isec : 45));
                 Msg? m;
                 try { m = await NetCodec.ReadAsync(_ns, idle.Token); } catch (OperationCanceledException) { break; }
                 if (m == null) break;

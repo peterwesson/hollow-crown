@@ -1,0 +1,37 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://bec2utdkggxgn"
+path="res://.godot/imported/ph_roots_pine_roots_a_diff.jpg-979d5c63855d26afa3704f2a94b1b081.ctex"
+metadata={
+"vram_texture": false
+}
+generator_parameters={
+"md5": "eb7a5e105af9d664aa0f3b633ded26ce"
+}
+
+[deps]
+
+source_file="res://assets/models/ph_roots_pine_roots_a_diff.jpg"
+dest_files=["res://.godot/imported/ph_roots_pine_roots_a_diff.jpg-979d5c63855d26afa3704f2a94b1b081.ctex"]
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=1

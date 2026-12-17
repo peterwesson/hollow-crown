@@ -1,0 +1,37 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://drmtlrh5n0end"
+path="res://.godot/imported/ph_log_dead_tree_trunk_nor_gl.jpg-88c2d6e544c8638e3b7e3b9c3f9ce6cb.ctex"
+metadata={
+"vram_texture": false
+}
+generator_parameters={
+"md5": "3cff85ace8e162ee9d620f73c082201e"
+}
+
+[deps]
+
+source_file="res://assets/models/ph_log_dead_tree_trunk_nor_gl.jpg"
+dest_files=["res://.godot/imported/ph_log_dead_tree_trunk_nor_gl.jpg-88c2d6e544c8638e3b7e3b9c3f9ce6cb.ctex"]
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=1

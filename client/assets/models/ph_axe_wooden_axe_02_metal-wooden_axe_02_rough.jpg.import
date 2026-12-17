@@ -1,0 +1,37 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://co2273rg5ihl1"
+path="res://.godot/imported/ph_axe_wooden_axe_02_metal-wooden_axe_02_rough.jpg-3fe2a3d5e6af91c71bd1638324ceb955.ctex"
+metadata={
+"vram_texture": false
+}
+generator_parameters={
+"md5": "f3475fe22753d8e1b14999be2522ef85"
+}
+
+[deps]
+
+source_file="res://assets/models/ph_axe_wooden_axe_02_metal-wooden_axe_02_rough.jpg"
+dest_files=["res://.godot/imported/ph_axe_wooden_axe_02_metal-wooden_axe_02_rough.jpg-3fe2a3d5e6af91c71bd1638324ceb955.ctex"]
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=1

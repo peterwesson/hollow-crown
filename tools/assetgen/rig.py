@@ -37,17 +37,26 @@ def _walk(n, off, out):
 def _sub(a, b): return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
 
 def humanoid_rig(old, hunch=0.0, armlen=1.0, bulk=1.0):
+    mhd = getattr(old, 'mh', None)
     """old: root Node from humanoid()+equipment. Returns new root (same name/scale) with skeleton and skinned parts."""
     L = armlen; b = bulk
     root = Node(old.name, None, old.t, old.s)
     sk = Skel()
-    sk.add('Hips', None, (0, 0.95, 0)); sk.add('Spine', 'Hips', (0, 1.06, 0)); sk.add('Chest', 'Spine', (0, 1.30, 0.0))
-    sk.add('Head', 'Chest', (0, 1.58, hunch * 0.15)); sk.add('Cape', 'Chest', (0, 1.5, -0.16))
-    for s, sx in (('L', -1), ('R', 1)):
-        a = (sx * 0.27 * b, 1.49, 0.0)
-        sk.add('Arm' + s, 'Chest', a); sk.add('Fore' + s, 'Arm' + s, (a[0], a[1] - 0.3 * L, a[2] + 0.01)); sk.add('Hand' + s, 'Fore' + s, (a[0], a[1] - 0.58 * L, a[2] + 0.03))
-        l = (sx * 0.095 * b, 0.95, 0.0)
-        sk.add('Leg' + s, 'Hips', l); sk.add('Shin' + s, 'Leg' + s, (l[0], l[1] - 0.46, l[2] + 0.015)); sk.add('Foot' + s, 'Shin' + s, (l[0], l[1] - 0.88, l[2] + 0.0))
+    if mhd:
+        J = mhd['J']
+        sk.add('Hips', None, J['Hips']); sk.add('Spine', 'Hips', J['Spine']); sk.add('Chest', 'Spine', J['Chest'])
+        sk.add('Head', 'Chest', J['Head']); sk.add('Cape', 'Chest', (0, 1.5, J['Chest'][2] - 0.19))
+        for s in 'LR':
+            sk.add('Arm' + s, 'Chest', J['Arm' + s]); sk.add('Fore' + s, 'Arm' + s, J['Fore' + s]); sk.add('Hand' + s, 'Fore' + s, J['Hand' + s])
+            sk.add('Leg' + s, 'Hips', J['Leg' + s]); sk.add('Shin' + s, 'Leg' + s, J['Shin' + s]); sk.add('Foot' + s, 'Shin' + s, J['Foot' + s])
+    else:
+        sk.add('Hips', None, (0, 0.95, 0)); sk.add('Spine', 'Hips', (0, 1.06, 0)); sk.add('Chest', 'Spine', (0, 1.30, 0.0))
+        sk.add('Head', 'Chest', (0, 1.58, hunch * 0.15)); sk.add('Cape', 'Chest', (0, 1.5, -0.16))
+        for s, sx in (('L', -1), ('R', 1)):
+            a = (sx * 0.27 * b, 1.49, 0.0)
+            sk.add('Arm' + s, 'Chest', a); sk.add('Fore' + s, 'Arm' + s, (a[0], a[1] - 0.3 * L, a[2] + 0.01)); sk.add('Hand' + s, 'Fore' + s, (a[0], a[1] - 0.58 * L, a[2] + 0.03))
+            l = (sx * 0.095 * b, 0.95, 0.0)
+            sk.add('Leg' + s, 'Hips', l); sk.add('Shin' + s, 'Leg' + s, (l[0], l[1] - 0.46, l[2] + 0.015)); sk.add('Foot' + s, 'Shin' + s, (l[0], l[1] - 0.88, l[2] + 0.0))
     nodes = sk.build(root)
     items = []; _walk(old, (0, 0, 0), items)
     wmap = {id(n): w for n, w in items}
@@ -98,6 +107,9 @@ def humanoid_rig(old, hunch=0.0, armlen=1.0, bulk=1.0):
         elif nm in ('Cape', 'Veil'): fn = cape_w
         else: fn = lambda p: [('Chest', 1.0)]
         m.set_weights(fn); sn = Node(nm + 'Mesh', m); sn.skinned = True; skinned_children.append(sn)
+    if mhd:
+        for nm, m in mhd['meshes']:
+            sn = Node('MH' + nm, m); sn.skinned = True; skinned_children.append(sn)
     # children of props (e.g. glow nodes under Weapon) were carried along; nested old nodes with their own meshes under attached props are already handled
     for sn in skinned_children: root.add(sn)
     return root
